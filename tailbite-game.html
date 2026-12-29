@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tailbite</title>
+<meta name="claude:search" content="Tailbite, a playable endless one-thumb puzzle game in the style of Snake. Draw a line for the snake to follow, wrap it around berries, and bite your own tail to clear them. Waves land where they are marked, and berries left too long freeze into ice. It gets harder as you go, learns from each run on this device, and offers a placeholder test ad to continue. A test panel shows its decisions. Icy blue page and board with a red snake.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--page:#0f2748;--ink:#eef8ff}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+main{position:relative;height:100%;max-width:520px;margin:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px;touch-action:none}
+header{display:grid;grid-template-columns:1fr auto 1fr 48px;align-items:end;line-height:1.05}header div:nth-child(3){text-align:end}header div:nth-child(2){text-align:center}
+header span{font-size:14px}header b{display:block;font-size:32px;font-weight:900;font-variant-numeric:tabular-nums}
+main>header.d b{font-size:24px}
+#meters{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:14px;align-items:end}#meters b{font-variant-numeric:tabular-nums}.m{height:10px;border-radius:9px;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden;margin-top:3px}.m i{display:block;height:100%;border-radius:9px;background:var(--ink);transition:width .12s}.hot .m i{background:#ff5a6e}
+#wrap{flex:1;min-height:0;position:relative;display:grid;place-items:center}canvas{display:block;border-radius:22px;outline-offset:4px}
+button:disabled{opacity:.45}
+#ad,#lab,#end,#set{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:12px;background:#0b1c36f2;color:#eef8ff;border-radius:22px;padding:20px;text-align:center;overflow:auto}#ad{background:#eef8ff;color:#0d2344}#lab{z-index:2;align-content:start;text-align:start;font-size:15px;place-items:stretch}#lab dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}#lab dd{margin:0;text-align:end;font-weight:700}#lab h2{margin:0;font-size:20px}#set{z-index:3}#set button{width:min(240px,100%);padding:0 16px}#set button.c{background:#eef8ff;box-shadow:0 5px 0 #9dbdd6}#set p{margin:4px 0 0;max-width:30ch;font-size:15px}[hidden]{display:none!important}footer{display:grid;grid-template-columns:1fr auto;align-items:center}
+#end p{margin:0;max-width:34ch}#end strong{font-size:clamp(44px,14vw,64px);line-height:1;font-weight:900}#end h2{margin:0;font-size:22px}
+button{font:900 22px Rubik,system-ui,sans-serif;color:#2f0716;background:#ff4b5f;border:0;border-radius:18px;text-transform:uppercase;min-height:56px;padding:0 44px;box-shadow:0 5px 0 #b3263a;cursor:pointer}button:active{transform:translateY(3px);box-shadow:0 2px 0 #b3263a}
+button.s{font:500 14px Rubik,system-ui,sans-serif;text-transform:none;background:none;box-shadow:none;color:inherit;min-height:44px;padding:0 12px;text-decoration:underline}
+:focus-visible{outline:3px solid #eef8ff;outline-offset:3px}
+#cog{all:unset;box-sizing:border-box;width:48px;height:48px;display:grid;place-items:center end;cursor:pointer;color:var(--ink);-webkit-tap-highlight-color:transparent}#cog svg{width:30px;height:30px;fill:none;stroke:currentColor}#cog[aria-expanded=true] .cg,#cog[aria-expanded=false] .x{display:none}#cog:disabled{opacity:.35}
+#home{display:none}main.home>*,main.pick>*{visibility:hidden}#days{display:none}main.pick>#days{visibility:visible;position:absolute;inset:0;padding:20px 16px;display:flex;flex-direction:column;gap:14px;overflow:auto;touch-action:auto}#days header{grid-template-columns:48px 1fr 48px;align-items:center;text-align:center}#days h2{margin:0;font-size:26px;font-weight:900;text-transform:uppercase}#days p{margin:0;text-align:center}#month{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;font-weight:700;font-size:18px;margin-top:4vh}#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}#grid span{text-align:center;font-size:14px;opacity:.75}#grid button{all:unset;box-sizing:border-box;aspect-ratio:1;display:grid;place-items:center;align-content:center;line-height:1;border-radius:22%;background:#27528a;font-weight:900;font-size:18px;cursor:pointer;font-variant-numeric:tabular-nums}#grid button:disabled{background:none;opacity:.35;cursor:default}#grid .done{background:#ffa53a;color:#0d2344}#grid .done:after{content:'✓';font-size:13px;margin-top:2px}#grid .now{box-shadow:0 0 0 3px #eef8ff}button.i{all:unset;box-sizing:border-box;width:48px;height:48px;display:grid;place-items:center;cursor:pointer;font-size:26px;font-weight:900}button.i:disabled{opacity:.25;cursor:default}main.home>#home{visibility:visible;position:absolute;inset:0;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#home h1{margin:-5vh 0 clamp(20px,8vh,84px);width:min(100%,370px,58vh);line-height:0}#home svg{width:100%;height:auto;overflow:visible}
+#home button{width:min(320px,100%);min-height:76px;padding:8px 16px;font-size:26px;line-height:1.15}#home button span{display:block;font-size:15px;font-weight:500;text-transform:none}#daily{background:#86d8ff;color:#0d2344;box-shadow:0 5px 0 #3a93c4}
+#cog:focus-visible,#home :focus-visible,#days :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+</style></head><body>
+<main><header><div><span id="sl">Score</span><b id="score">0</b></div><div><span id="vl">Level</span><b id="level">1</b></div><div><span id="bl">Best</span><b id="best">0</b></div><button id="cog" aria-label="Settings" aria-expanded="false" aria-controls="set"><svg viewBox="-12 -12 24 24" aria-hidden="true"><g class="cg"><circle r="6" stroke-width="4"/><circle r="9.500" stroke-width="4" stroke-dasharray="3.730 3.730"/></g><path class="x" d="M-7-7 7 7M7-7-7 7" stroke-width="4" stroke-linecap="round"/></svg></button></header>
+<div id="meters"><div id="mw">Next wave <b id="left"></b><div class="m"><i id="lb"></i></div></div><div id="mr">Frozen <b id="rocks"></b><div class="m"><i id="rb"></i></div></div></div>
+<div id="wrap"><canvas id="cv" tabindex="0" role="img" aria-label="Game board. Draw a line for the snake to follow, or use the arrow keys or W A S D."></canvas>
+<div id="end" hidden><h2 id="ttl">All frozen</h2><strong id="fin">0</strong><p id="sum"></p><button id="go">Continue</button><p id="offer"></p><button class="s" id="again">Start over</button><button class="s" id="more" hidden>All dailies</button><p id="learn"></p></div>
+<div id="ad" hidden><h2>Test ad</h2><strong id="cnt">5</strong><p>A placeholder. No real ad loads and nothing is sent anywhere.</p><button id="done" disabled>Keep playing</button></div>
+<div id="set" role="group" aria-label="Settings" hidden><button class="c" id="sound" role="switch" aria-checked="true">Sound: on</button><button class="c" id="tohome">Home</button><button id="reset">Reset</button><button class="c" id="pick" hidden>All dailies</button></div>
+<div id="lab" hidden><h2>What the game is doing</h2><dl id="facts"></dl><div><button class="s" id="tload">Ad loaded: yes</button><button class="s" id="watch">Watch the bot play</button><button class="s" id="ttrap">Start the trap now</button><button class="s" id="forget">Forget this player</button><button class="s" id="lclose">Close</button></div></div></div>
+<footer id="foot" hidden><span></span><button class="s" id="lopen">Test panel</button></footer>
+<footer id="dbar" hidden><p id="dsay" style="margin:0;font-weight:500"></p><div><button class="s" id="dspeed">Speed ×1</button><button class="s" id="dstop">Stop</button></div></footer>
+<section id="home"><h1><svg viewBox="-70 -4 434 300" role="img" aria-label="Tailbite"><defs>
+<linearGradient id="melt" gradientUnits="userSpaceOnUse" x1="256" x2="308"><stop stop-color="#fff8ea"/><stop offset=".2" stop-color="#fff8ea" stop-opacity=".93"/><stop offset=".5" stop-color="#fff8ea" stop-opacity=".5"/><stop offset=".8" stop-color="#fff8ea" stop-opacity=".07"/><stop offset="1" stop-color="#fff8ea" stop-opacity="0"/></linearGradient>
+<linearGradient id="melt2" gradientUnits="userSpaceOnUse" x1="256" x2="300"><stop stop-color="#081730"/><stop offset=".2" stop-color="#081730" stop-opacity=".93"/><stop offset=".5" stop-color="#081730" stop-opacity=".5"/><stop offset=".8" stop-color="#081730" stop-opacity=".07"/><stop offset="1" stop-color="#081730" stop-opacity="0"/></linearGradient>
+<linearGradient id="chill" x2="0" y2="1"><stop stop-color="#45b8f0"/><stop offset=".3" stop-color="#86d8ff"/><stop offset=".72" stop-color="#fff8ea"/></linearGradient>
+<path id="ice" d="M96 119H126V213H96Z"/>
+<g id="caps" stroke-width="6" stroke-linejoin="round" fill-rule="evenodd"><path d="M3 3H83V29H58V97H28V29H3Z"/><path transform="translate(74)" d="M31 3H65L93 97H62L58 82H38L34 97H3ZM48 24 38 62H58Z"/><path transform="translate(176)" d="M3 3H33V97H3Z"/><path transform="translate(218)" d="M3 3H33V67H36V97H3Z"/><path transform="translate(0 116)" d="M3 3H50C68 3 75 13 75 26 75 37 70 44 62 48 73 51 79 59 79 71 79 88 69 97 51 97H3ZM33 25V40H42C50 40 50 25 42 25ZM33 58V75H43C53 75 53 58 43 58Z"/><path transform="translate(135 116)" d="M3 3H83V29H58V97H28V29H3Z"/><path transform="translate(227 116)" d="M3 3H64V25H33V38H59V61H33V75H64V97H3Z"/></g>
+<path id="neck" d="M255 82H284C330 82 352 120 352 168C352 222 322 258 276 258 244 258 222 249 194 254 158 261 111 282 111 236"/><path id="face" d="M111 186C124 186 131.500 193 133.500 205 135 220 126.500 226 126.500 238H95.500C95.500 226 87 220 88.500 205 90.500 193 98 186 111 186Z"/><path id="head" d="M111 186C125 186 134 193 136 206 138 221 129 227 129 238H93C93 227 84 221 86 206 88 193 97 186 111 186Z"/><path id="join" d="M255 82H284C330 82 352 120 352 168"/><filter id="soft" filterUnits="userSpaceOnUse" x="60" y="40" width="330" height="260"><feGaussianBlur stdDeviation="3.500"/></filter><mask id="skin" maskUnits="userSpaceOnUse" x="60" y="40" width="330" height="260"><use href="#neck" y="-2.500" fill="none" stroke="#fff" stroke-width="31"/><use href="#face" fill="#fff"/></mask></defs>
+<g fill="none" stroke-width="36" stroke-linejoin="round"><g fill="#081730" stroke="#081730" stroke-width="6"><use href="#caps" y="8"/><use href="#ice" y="8"/></g><use href="#neck" y="8" stroke="#081730"/>
+<use href="#ice" fill="url(#chill)" stroke="url(#chill)" stroke-width="6" stroke-linejoin="round"/><path d="M100 148V128Q100 123 105 123H113" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M118 146 122 138M114 162 122 147" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M93 190Q111 178 129 190V198H93Z" fill="#081730" opacity=".2"/>
+<use href="#neck" y="3" stroke="#a81f3c"/><use href="#head" y="3" fill="#a81f3c"/><use href="#join" y="3" stroke="url(#melt2)"/><use href="#neck" stroke="#d93450"/><use href="#head" fill="#d93450"/><use href="#neck" y="-2.500" stroke="#ff4b5f" stroke-width="31"/><use href="#face" fill="#ff4b5f"/><g filter="url(#soft)"><use href="#neck" x="-1" y="-6" stroke="#ff8a7e" stroke-width="9" opacity=".6"/></g>
+<g mask="url(#skin)"><path d="M264.3 56.5Q264.3 54.1 266.0 54.0Q267.8 53.9 269.4 54.7Q271.0 55.6 271.8 56.6Q272.6 57.6 273.5 59.1Q274.5 60.5 275.4 62.1Q276.2 63.7 278.3 64.0Q280.6 64.3 282.2 65.4Q283.9 66.6 283.9 68.3Q284.1 70.1 283.9 71.1Q283.9 72.1 285.5 72.8Q287.0 73.5 289.9 74.0Q292.7 74.6 294.7 75.1Q297.4 75.8 299.6 75.4Q301.1 75.0 303.2 74.7Q305.4 74.5 307.7 74.3Q309.9 74.2 312.1 74.1Q314.4 74.2 316.5 74.5Q319.3 75.3 320.7 75.7Q322.7 76.4 325.5 77.2Q328.9 78.5 330.2 79.0Q332.1 80.1 335.0 82.2Q337.2 84.0 339.1 85.1Q341.0 86.3 343.1 86.3Q345.7 86.9 347.8 87.0Q349.4 86.7 349.1 85.9Q348.3 84.5 346.5 83.0Q344.7 81.5 342.6 79.2Q340.3 77.0 339.6 75.4Q338.3 73.3 336.8 71.2Q335.9 69.6 338.0 70.9Q340.7 72.9 343.2 74.9Q346.3 77.6 348.6 79.9Q350.8 82.3 352.9 84.8Q355.3 88.0 357.2 90.6Q358.9 93.2 359.7 95.6Q360.1 97.2 360.0 99.1Q359.8 101.0 359.3 103.0Q359.1 105.7 358.6 106.8Q358.0 107.9 356.7 110.2Q354.9 111.8 355.2 113.9Q355.2 115.5 355.7 117.5Q356.2 119.6 355.7 121.3Q355.3 123.6 355.6 125.7Q355.9 128.5 357.2 131.0Q358.4 133.6 359.5 134.8Q360.7 136.8 362.0 138.0Q363.2 139.3 364.9 139.7Q366.6 140.2 368.0 140.7Q369.3 140.5 370.7 140.3Q372.1 140.0 373.6 141.4Q375.0 142.0 376.1 143.5Q377.1 145.0 377.6 148.2Q377.9 150.7 378.1 153.2Q378.2 156.5 377.7 158.2Q377.0 159.8 375.3 160.7Q373.5 160.8 372.0 159.2Q370.5 158.5 369.3 157.8Q368.2 157.0 366.5 156.4Q364.8 155.7 362.9 154.3Q361.1 153.7 359.6 153.1Q358.2 152.5 356.7 151.2Q355.2 150.6 353.5 150.1Q351.8 149.6 350.8 149.7Q349.8 149.8 348.3 148.7Q346.7 147.6 345.2 147.1Q343.5 146.1 341.8 146.3Q340.1 146.6 338.4 145.6Q336.6 144.1 336.7 142.3Q336.7 140.0 336.3 137.7Q335.9 136.0 334.6 134.6Q333.5 133.9 331.7 132.7Q330.1 132.1 328.8 131.0Q327.7 130.3 326.6 129.2Q325.4 128.1 324.9 127.3Q324.2 126.1 324.6 125.0Q324.7 123.4 325.2 122.1Q325.9 121.2 326.6 119.7Q327.6 118.6 328.4 117.0Q329.3 115.3 329.2 113.6Q329.0 111.9 329.3 110.4Q329.7 108.9 329.5 107.8Q328.9 106.2 327.8 105.1Q326.7 104.1 324.8 103.0Q322.9 102.0 321.8 101.1Q320.6 100.2 319.5 99.2Q318.4 98.2 316.8 97.9Q315.6 97.9 314.3 98.2Q313.4 98.8 311.6 99.1Q309.8 99.4 308.4 99.2Q307.4 99.3 306.4 98.3Q305.4 97.4 305.0 95.9Q304.5 94.4 305.8 92.5Q306.6 90.4 308.1 89.5Q309.2 88.3 310.6 87.7Q312.1 87.2 314.0 87.2Q316.4 87.6 318.4 88.7Q320.4 90.0 319.6 88.0Q319.2 86.4 317.9 84.9Q316.6 83.4 314.6 81.9Q312.4 80.5 310.1 79.6Q307.7 78.7 305.2 78.0Q302.6 77.4 299.9 77.4Q297.8 77.7 296.9 79.1Q295.3 80.5 294.5 82.0Q293.0 83.4 292.3 84.6Q291.5 85.9 290.2 87.4Q289.4 89.1 288.8 90.1Q288.1 91.1 286.4 91.9Q285.2 92.8 283.1 93.4Q280.6 94.0 279.0 94.8Q277.4 95.5 276.2 96.4Q275.1 97.3 274.1 98.9Q272.9 100.5 272.2 102.1Q271.6 103.7 270.5 105.0Q269.4 106.2 267.8 106.6Q266.2 107.1 265.2 106.2Q264.3 105.3 264.1 102.9Q264.0 100.5 264.0 98.1Q264.1 95.7 264.1 93.3Q264.3 90.9 264.4 89.1Q264.6 87.4 266.2 87.6Q267.8 87.9 269.4 87.7Q271.0 87.5 272.3 86.0Q273.8 84.5 274.1 82.9Q274.5 81.3 273.5 80.3Q272.6 79.3 270.2 79.3Q267.8 79.2 266.2 78.3Q264.6 77.3 264.3 75.3Q264.0 73.3 264.1 70.9Q264.1 68.5 264.1 66.1Q264.3 63.7 264.3 61.3Q264.3 58.9 264.3 56.5ZM339.2 90.0Q337.2 89.0 336.0 90.3Q334.4 91.0 334.4 92.8Q334.4 94.5 336.6 96.7Q338.3 98.6 340.3 99.5Q341.8 99.9 343.6 99.5Q345.0 98.5 344.8 96.9Q344.2 94.8 342.9 93.1Q341.2 91.0 339.2 90.0ZM340.0 117.5Q338.6 117.5 337.6 118.0Q336.8 119.0 336.3 120.5Q336.0 122.4 336.9 123.8Q337.8 125.3 339.0 126.1Q340.3 127.4 341.6 128.3Q342.8 129.1 344.2 130.6Q345.4 131.5 346.7 133.8Q347.7 135.5 348.8 136.6Q349.7 137.0 352.2 137.2Q354.5 136.6 355.0 135.1Q355.3 132.9 355.2 130.8Q355.1 128.7 353.6 127.7Q351.9 126.2 350.6 125.2Q349.4 124.2 348.0 122.7Q346.5 121.2 345.1 119.8Q343.9 118.9 342.7 118.2Q341.4 117.4 340.0 117.5ZM323.5 145.0Q323.5 144.5 324.7 145.3Q325.9 146.1 327.4 146.9Q329.0 147.8 330.6 148.1Q332.3 148.4 333.2 150.0Q334.1 151.7 334.0 154.1Q333.7 155.9 333.9 158.4Q334.1 160.2 334.7 162.1Q335.2 163.3 335.5 165.2Q335.9 167.2 335.5 168.6Q335.0 170.0 334.2 172.1Q333.4 174.1 331.8 172.7Q330.3 171.3 328.7 171.2Q327.1 170.5 326.2 169.8Q325.4 168.5 325.3 166.5Q325.3 164.7 325.2 163.0Q325.1 160.6 324.9 158.9Q324.7 156.7 324.5 155.0Q324.3 152.8 324.1 151.2Q323.8 149.1 323.7 147.6Q323.5 145.5 323.5 145.0ZM349.9 163.0Q351.1 161.5 352.1 162.9Q353.1 164.3 353.8 166.5Q354.4 169.0 354.4 170.6Q354.4 172.2 354.2 173.8Q354.1 175.4 353.4 177.7Q352.8 180.0 351.5 181.4Q350.3 182.0 349.1 181.2Q348.0 179.5 347.2 178.0Q346.3 176.4 346.6 174.2Q346.8 171.9 347.4 169.6Q348.0 167.3 348.3 165.8Q348.7 164.4 349.9 163.0ZM376.9 181.5Q377.6 182.5 377.7 184.3Q377.6 187.1 377.2 189.8Q376.9 192.5 376.4 195.2Q375.7 198.7 375.0 201.3Q374.2 203.9 373.2 207.3Q372.4 209.8 371.4 213.2Q370.6 215.7 369.4 218.9Q368.5 221.4 367.1 224.6Q365.7 227.7 364.5 230.0Q362.9 233.0 361.3 236.0Q359.9 238.2 358.1 241.0Q356.1 243.8 353.9 246.4Q351.7 248.9 350.7 249.2Q349.7 249.5 349.4 248.1Q349.5 246.1 347.7 244.5Q346.3 242.4 346.2 240.4Q345.6 238.9 346.5 236.7Q346.8 235.2 347.7 233.0Q348.5 230.9 349.4 228.8Q350.6 226.1 352.3 223.6Q353.6 221.7 355.0 219.9Q356.1 218.7 357.4 216.7Q358.7 214.7 360.2 212.8Q361.7 210.8 363.3 211.3Q364.8 211.8 367.0 211.7Q369.1 211.5 370.4 208.3Q371.3 205.9 371.4 203.2Q371.2 201.3 371.3 198.7Q371.4 195.2 371.8 192.6Q372.1 189.9 372.7 187.3Q373.2 184.7 374.6 183.1Q376.1 181.4 376.9 181.5ZM329.9 200.4Q331.4 200.9 331.9 202.3Q332.4 203.7 331.8 204.7Q331.0 206.3 329.6 207.5Q328.4 208.1 327.0 209.2Q325.6 210.3 324.1 211.2Q322.9 211.7 321.6 211.0Q320.4 210.2 320.5 209.2Q320.9 207.8 320.8 206.7Q321.0 205.1 320.9 203.5Q320.7 201.8 321.1 200.9Q321.3 200.5 323.1 200.1Q325.0 199.7 326.7 199.8Q328.4 199.8 329.9 200.4ZM327.7 217.7Q329.7 219.0 330.8 220.3Q331.8 221.7 332.8 223.0Q333.4 224.9 334.4 226.4Q335.3 227.8 336.3 229.3Q337.2 230.7 337.6 232.8Q338.1 234.8 338.8 236.3Q339.1 238.3 339.5 239.7Q340.0 241.0 339.3 243.3Q338.6 245.7 337.8 247.0Q336.5 248.8 334.4 250.9Q332.2 253.0 330.3 254.1Q328.9 254.8 326.9 253.3Q324.9 251.8 324.5 250.1Q324.6 248.0 324.7 245.9Q324.7 243.8 324.2 242.2Q324.1 240.2 323.5 238.6Q322.9 237.0 322.6 235.0Q321.9 233.5 321.5 232.2Q321.4 230.6 321.0 229.4Q320.8 227.8 320.4 226.0Q319.9 224.1 319.9 222.9Q319.6 222.0 319.6 220.1Q319.3 218.6 319.7 217.1Q319.8 216.0 321.0 215.1Q322.3 214.2 324.0 215.3Q325.7 216.4 327.7 217.7ZM307.4 233.2Q308.9 233.7 309.3 235.3Q309.3 237.2 309.7 238.7Q309.5 240.6 308.4 241.9Q307.2 243.2 305.2 244.1Q303.6 244.7 302.4 244.5Q301.6 244.1 302.1 242.4Q302.5 240.8 302.9 239.1Q303.1 237.4 303.1 236.3Q303.5 235.0 304.6 233.9Q306.0 232.6 307.4 233.2ZM313.9 254.8Q314.6 256.2 314.1 258.2Q314.1 259.8 313.2 261.4Q313.0 262.6 312.1 264.3Q310.5 266.2 307.5 267.0Q304.5 267.7 302.9 267.5Q300.5 267.5 299.0 267.5Q296.7 267.6 293.6 267.8Q291.3 267.8 289.0 267.4Q287.4 266.9 284.5 267.6Q281.4 268.3 280.7 269.2Q280.0 270.1 278.4 271.7Q277.6 273.3 276.1 274.6Q274.4 275.9 272.8 276.9Q270.7 277.8 269.1 278.2Q267.6 278.5 265.0 278.9Q263.0 279.3 260.5 279.5Q258.5 279.7 255.6 279.4Q253.3 279.1 251.5 278.5Q249.8 277.8 248.1 276.9Q246.4 276.1 243.9 275.4Q241.9 274.8 240.2 275.1Q238.5 275.3 236.8 276.0Q235.1 276.6 233.5 277.2Q231.9 277.7 229.2 277.8Q227.0 278.0 225.7 277.2Q224.4 276.5 223.1 275.4Q221.8 274.3 219.8 273.8Q217.5 273.3 216.2 272.7Q215.0 272.2 213.3 272.4Q211.4 272.6 210.5 273.4Q209.9 274.2 208.7 275.6Q207.5 276.9 206.4 277.4Q205.2 277.9 203.5 278.1Q201.7 278.4 199.9 278.6Q198.6 278.8 196.7 279.1Q194.3 279.5 192.2 279.9Q190.1 280.4 188.0 280.9Q185.8 281.5 183.6 282.1Q181.3 282.6 181.8 281.9Q182.2 281.3 184.5 281.0Q187.3 280.6 188.8 279.6Q190.8 278.6 191.0 276.9Q191.1 275.2 191.8 273.4Q192.5 271.6 193.3 270.3Q193.6 269.1 193.1 267.1Q192.7 265.1 191.0 264.9Q189.8 264.6 187.8 265.6Q185.7 266.6 184.8 267.7Q183.3 268.8 182.4 270.0Q181.5 271.1 180.0 272.2Q179.0 273.3 177.7 275.2Q176.9 277.0 176.0 278.5Q175.7 279.8 173.3 280.0Q170.8 280.1 168.9 280.0Q166.9 279.8 165.1 280.0Q163.2 280.2 160.7 280.5Q158.3 280.8 155.8 281.4Q153.4 282.0 150.9 282.7Q149.1 283.3 147.3 284.0Q145.4 284.7 142.8 285.7Q140.9 286.5 138.9 287.6Q136.8 288.6 134.7 289.2Q131.7 289.7 128.0 289.4Q123.3 288.6 120.2 287.7Q117.1 286.6 119.1 285.6Q121.1 284.5 121.5 282.9Q122.0 281.4 123.3 279.3Q123.9 277.0 123.0 275.5Q122.1 273.9 119.5 273.9Q116.7 273.6 114.4 273.6Q111.3 273.0 107.9 271.3Q105.1 269.7 102.3 265.9Q99.9 261.8 98.8 258.8Q98.2 256.5 97.2 252.8Q96.6 248.9 97.3 246.4Q98.1 244.7 99.5 243.0Q101.0 242.1 102.5 241.2Q104.0 239.6 104.7 238.2Q105.4 236.0 106.7 235.3Q108.0 234.4 109.2 234.4Q110.3 234.4 112.6 234.4Q115.0 234.4 115.4 232.8Q115.8 231.2 116.0 228.8Q116.2 226.4 117.2 225.0Q118.2 223.6 119.8 224.5Q121.4 225.4 123.0 226.6Q124.6 227.8 126.2 228.5Q127.8 229.2 129.4 229.6Q131.0 230.1 132.6 230.6Q134.3 231.2 135.7 232.8Q137.2 234.4 137.4 235.3Q137.6 236.4 137.7 237.3Q137.9 238.3 138.0 239.2Q138.1 239.7 138.1 239.9Q138.0 239.8 137.8 239.3Q137.3 238.6 136.7 238.1Q135.9 237.5 135.2 239.0Q134.4 240.5 133.6 241.6Q132.6 242.6 131.8 243.2Q131.0 243.8 129.5 244.5Q128.1 245.1 126.5 245.6Q124.8 245.7 123.3 246.4Q121.7 246.7 120.1 247.4Q118.5 248.0 117.7 249.7Q116.9 251.4 117.5 252.8Q118.4 254.5 118.1 256.2Q118.1 258.0 116.3 258.6Q114.5 259.0 113.6 260.5Q112.8 262.1 115.0 263.0Q117.1 263.6 119.3 264.0Q121.4 264.2 123.3 264.4Q125.2 264.6 127.4 265.4Q130.2 266.2 131.5 267.0Q133.5 267.8 136.0 268.4Q138.1 269.0 140.2 269.0Q142.4 269.0 144.6 269.1Q147.4 269.1 147.6 271.1Q148.4 273.0 149.3 275.3Q149.6 277.7 151.6 278.3Q153.5 278.8 154.7 278.5Q155.9 278.3 158.2 277.4Q160.6 276.4 162.9 275.6Q165.2 274.9 166.9 274.3Q168.7 273.7 171.0 273.0Q173.8 272.0 174.7 270.6Q175.6 269.1 176.5 268.0Q177.5 267.0 179.0 265.6Q179.9 264.4 181.4 263.2Q182.8 262.0 184.9 260.9Q187.0 259.9 189.2 259.4Q191.4 259.0 194.1 258.4Q196.2 258.0 197.2 256.9Q198.3 255.9 198.0 253.5Q197.6 251.1 195.5 251.2Q193.2 251.3 191.0 251.8Q188.3 252.4 186.9 251.8Q185.1 251.3 183.1 250.5Q181.6 249.5 179.8 249.3Q177.9 249.2 177.5 247.4Q176.5 245.8 176.9 244.9Q176.7 244.1 174.6 243.0Q172.5 241.8 171.7 241.2Q170.9 240.6 170.5 238.8Q170.1 237.0 170.9 235.4Q171.7 233.8 171.5 232.8Q171.8 231.7 172.2 231.0Q173.2 230.1 175.6 229.4Q177.9 228.8 180.3 228.2Q182.7 227.6 185.8 226.9Q188.4 226.4 191.4 225.8Q194.6 225.4 197.8 225.1Q200.9 224.8 203.9 224.7Q206.9 224.6 206.0 225.3Q205.0 226.0 203.1 226.9Q201.1 227.8 199.2 228.6Q197.2 229.5 195.3 230.6Q193.4 231.7 192.1 233.0Q190.6 234.4 190.9 235.9Q190.5 237.5 192.9 237.9Q194.5 238.5 196.4 238.6Q198.3 238.6 201.0 238.1Q203.3 237.7 205.1 236.8Q206.9 235.9 208.2 235.0Q209.1 234.2 210.9 232.6Q212.3 231.0 213.7 229.7Q214.6 228.5 215.6 227.4Q216.5 226.3 218.4 225.5Q220.3 224.7 223.5 224.8Q226.1 225.0 228.8 225.3Q231.4 225.5 233.9 225.8Q236.8 226.2 239.3 226.5Q241.7 226.8 244.1 227.1Q246.5 227.4 248.8 227.7Q250.8 227.9 253.1 228.2Q255.4 228.5 257.7 228.7Q259.6 228.8 261.9 229.0Q263.8 229.1 266.1 229.2Q268.1 229.3 270.0 229.4Q272.0 229.5 274.4 229.6Q275.9 229.8 277.9 229.9Q279.3 230.0 279.8 230.8Q280.8 231.7 282.3 232.2Q284.2 232.7 284.9 234.2Q285.1 235.9 283.7 236.1Q282.2 236.4 280.7 236.7Q278.6 236.9 277.6 237.7Q275.9 238.6 274.7 239.6Q273.4 240.5 271.7 241.5Q270.4 242.5 269.5 243.4Q268.6 244.3 267.7 245.9Q266.7 247.4 265.3 248.7Q264.0 250.0 262.2 250.7Q260.8 251.5 258.3 251.1Q256.2 250.8 254.6 249.7Q253.1 248.6 251.6 247.4Q250.1 246.3 250.2 245.1Q250.4 243.9 252.1 242.7Q253.5 241.5 254.4 240.3Q255.8 239.2 256.7 237.8Q257.7 236.4 257.4 235.1Q257.5 233.9 255.7 233.0Q253.4 232.0 251.1 231.8Q249.1 231.7 246.7 231.4Q244.4 231.1 242.3 231.4Q240.2 231.7 238.1 232.2Q236.4 232.8 235.0 234.1Q233.6 235.3 231.9 235.5Q230.3 235.6 227.8 235.3Q225.3 235.1 223.5 235.7Q221.8 236.3 220.0 237.7Q218.6 239.2 217.7 240.7Q217.2 242.3 218.4 244.0Q219.1 245.6 220.7 246.5Q222.2 247.4 220.5 248.3Q218.9 249.3 217.3 249.8Q215.3 250.2 214.1 251.1Q212.6 252.0 211.0 253.5Q209.5 255.0 208.4 255.8Q207.3 256.7 205.4 257.6Q203.6 258.5 202.6 259.4Q201.9 260.3 202.1 261.9Q202.6 263.4 204.7 263.4Q206.9 263.5 209.0 263.3Q211.1 263.2 213.1 263.9Q214.9 264.6 216.2 265.5Q217.2 266.3 219.3 267.0Q221.0 267.6 222.5 266.6Q224.0 265.7 225.2 264.8Q226.8 263.9 228.7 263.7Q230.2 263.4 232.2 263.3Q234.1 263.2 235.4 262.1Q237.2 261.1 238.9 260.4Q240.6 259.7 242.2 259.5Q243.9 259.4 246.0 259.0Q248.6 258.6 250.3 258.3Q252.0 258.0 253.8 257.8Q255.5 257.6 257.7 257.7Q260.3 257.8 261.6 258.1Q263.4 258.5 265.6 259.0Q268.4 259.6 270.7 259.8Q273.1 260.1 275.5 260.0Q278.1 259.8 280.3 259.8Q283.1 259.7 285.1 259.0Q287.0 258.2 288.3 257.2Q290.1 256.1 291.9 255.3Q293.7 254.5 294.5 255.0Q295.9 255.3 296.8 256.2Q297.7 257.1 300.1 255.9Q302.4 254.6 303.3 253.4Q304.2 252.2 305.9 251.5Q307.6 250.7 309.1 250.9Q310.6 251.1 311.8 252.3Q313.7 253.1 313.9 254.8ZM147.5 235.9Q147.5 236.0 146.9 237.7Q146.3 239.4 146.1 241.0Q145.4 242.7 145.7 244.3Q145.4 246.0 145.3 248.4Q145.6 250.8 144.8 252.3Q144.1 253.7 143.2 254.9Q142.4 256.0 141.1 257.2Q139.8 258.4 138.0 258.4Q135.9 258.2 134.2 257.8Q132.7 257.3 131.0 256.7Q129.1 255.9 128.0 255.2Q126.9 254.3 128.0 253.1Q128.8 251.7 129.9 250.7Q130.9 249.6 132.0 248.8Q132.9 247.8 133.5 247.0Q134.1 246.2 135.0 244.8Q135.9 243.3 136.5 241.8Q137.3 240.2 137.6 238.6Q137.9 237.0 139.0 236.8Q140.2 236.6 141.5 236.5Q143.3 236.2 145.3 236.1Q147.1 236.0 147.5 235.9ZM90.5 241.6Q89.8 242.5 88.9 239.0Q88.1 236.3 87.5 234.4Q87.0 232.8 86.3 231.2Q85.7 229.6 85.5 227.2Q85.4 224.8 85.8 224.0Q86.3 223.2 87.8 224.2Q89.4 225.2 90.9 226.6Q92.3 228.0 93.3 229.2Q94.2 230.4 94.5 232.4Q94.8 234.4 94.5 236.2Q94.3 238.7 92.7 239.7Q91.3 241.5 90.5 241.6Z" fill="#c4213f" opacity=".3"/><path d="M264.4 75.7Q264.4 73.3 266.2 72.5Q267.8 71.7 268.7 73.3Q269.6 74.9 269.0 76.5Q268.3 78.1 267.2 79.3Q266.2 80.6 265.3 79.3Q264.4 78.1 264.4 75.7ZM264.4 86.9Q264.6 84.5 265.8 83.7Q267.1 82.9 269.0 82.6Q271.0 82.3 273.4 82.1Q275.8 82.0 277.4 81.4Q279.0 80.7 279.7 78.6Q280.6 76.5 282.2 76.0Q283.9 75.4 286.2 75.5Q289.0 75.7 291.1 76.3Q293.8 77.1 295.0 78.0Q296.2 79.0 297.3 80.2Q298.4 81.4 300.8 82.1Q302.6 82.6 302.2 84.1Q301.7 85.6 300.5 86.0Q298.6 86.2 297.5 85.7Q295.8 85.2 293.5 84.2Q291.8 83.3 289.9 82.8Q288.6 82.3 286.0 82.3Q283.9 82.3 282.2 82.6Q280.6 82.9 279.5 84.5Q278.5 86.1 277.5 87.7Q276.7 89.3 275.4 90.5Q274.2 91.6 272.9 92.9Q271.8 94.1 271.0 95.7Q270.3 97.3 270.8 98.9Q271.2 100.5 272.2 102.1Q273.4 103.7 274.5 104.9Q275.8 106.2 274.9 106.6Q274.2 107.0 271.8 107.1Q269.4 107.2 266.9 107.2Q264.6 107.2 264.4 105.5Q264.3 103.7 264.3 101.3Q264.3 98.9 264.3 96.5Q264.3 94.1 264.3 91.7Q264.1 89.3 264.4 86.9ZM281.4 102.1Q281.8 100.5 282.6 98.9Q283.3 97.3 284.5 95.9Q285.1 94.4 286.3 93.9Q288.0 93.4 289.0 94.2Q290.6 95.1 291.5 96.0Q292.9 97.1 294.3 97.3Q296.2 97.6 297.6 97.5Q298.6 97.4 300.5 97.4Q302.8 97.7 304.6 98.1Q306.3 98.6 307.5 99.1Q308.3 99.5 308.4 101.1Q308.1 102.6 307.5 103.6Q306.9 104.6 305.6 104.7Q304.6 105.0 303.3 105.2Q302.0 105.4 300.6 105.8Q299.6 106.4 298.3 107.1Q297.0 107.7 295.8 107.9Q295.0 108.2 293.6 107.9Q292.1 107.6 290.5 107.4Q289.3 107.2 288.0 107.0Q287.2 106.9 285.4 106.7Q283.8 106.6 282.4 105.2Q280.9 103.7 281.4 102.1ZM330.7 75.7Q330.4 73.6 332.1 73.7Q333.9 73.8 337.4 75.7Q340.2 77.1 342.1 78.6Q343.9 80.1 346.5 81.9Q349.0 83.9 348.0 84.8Q346.5 85.2 344.3 85.1Q342.1 85.2 340.0 84.2Q337.8 83.3 336.0 82.1Q334.2 80.9 332.6 79.4Q331.0 77.9 330.7 75.7ZM315.9 111.6Q315.9 111.1 317.3 111.4Q318.5 111.4 320.0 111.8Q321.5 112.2 323.5 112.3Q325.3 112.2 327.1 112.0Q328.7 111.5 330.3 111.0Q331.9 110.5 333.2 111.6Q334.4 112.8 335.1 114.9Q335.5 116.5 336.3 118.7Q336.7 120.3 336.0 121.8Q335.1 122.9 333.7 121.7Q332.5 121.1 331.1 120.1Q329.9 119.6 328.7 119.1Q327.6 118.6 325.8 118.0Q324.4 117.8 322.6 117.3Q320.9 116.9 319.8 116.7Q318.6 116.6 317.4 116.6Q316.1 116.5 314.5 116.9Q313.0 117.3 311.9 117.3Q310.7 117.2 311.5 116.9Q312.1 116.3 313.7 115.7Q315.4 115.2 315.6 113.6Q315.9 112.2 315.9 111.6ZM350.8 106.9Q351.8 106.3 353.3 107.1Q354.8 107.9 356.4 110.3Q358.0 112.7 358.9 115.5Q359.6 117.5 360.0 119.7Q360.4 121.9 360.3 124.2Q360.0 125.8 358.6 125.5Q357.1 124.5 355.8 122.0Q354.5 119.5 353.9 118.3Q353.0 116.4 351.9 113.9Q350.8 111.5 350.6 110.0Q350.1 108.0 350.8 106.9ZM339.8 128.3Q340.5 128.0 341.8 129.4Q343.0 130.3 342.5 131.7Q341.9 132.5 341.5 133.9Q341.0 135.3 341.2 137.1Q341.3 138.9 341.3 141.4Q341.2 143.3 340.3 143.5Q339.5 143.6 338.4 142.6Q337.4 141.6 336.5 139.4Q335.7 137.3 335.8 136.1Q335.8 134.3 336.4 132.9Q336.9 131.0 338.0 130.1Q339.0 128.5 339.8 128.3ZM349.7 131.6Q350.0 131.6 351.3 132.6Q352.4 133.0 354.2 134.6Q355.9 135.6 356.8 136.1Q358.0 137.3 359.8 138.4Q361.7 139.5 363.4 140.0Q365.1 140.4 367.4 140.0Q369.9 140.4 371.1 141.0Q372.3 141.6 373.9 143.0Q375.4 144.4 376.4 145.9Q377.4 146.6 377.8 149.9Q378.2 152.3 378.4 155.6Q378.6 158.1 378.7 161.5Q378.8 164.0 378.8 166.5Q378.7 169.4 378.6 172.2Q378.5 175.0 378.2 177.8Q377.9 180.6 377.6 181.5Q377.4 182.4 377.2 179.6Q377.0 176.8 376.7 174.9Q376.4 173.1 375.9 170.3Q375.4 167.4 375.1 165.7Q374.7 164.0 374.1 162.4Q373.3 160.0 371.7 158.4Q370.1 156.9 369.2 155.4Q368.3 153.1 367.4 152.4Q366.5 151.0 364.7 149.6Q363.0 149.0 361.4 147.7Q359.9 147.2 358.8 146.6Q357.8 146.0 355.9 144.2Q354.1 143.0 353.6 141.7Q353.0 139.8 351.9 137.2Q351.0 135.4 350.2 133.5Q349.6 132.3 349.7 131.6ZM347.7 148.1Q348.4 148.0 349.4 149.2Q350.4 149.8 351.4 152.4Q352.3 154.4 353.0 156.5Q353.6 157.9 354.0 159.3Q354.4 160.7 354.2 162.9Q354.1 164.3 352.6 165.8Q351.2 166.5 350.2 165.8Q349.3 164.4 348.7 162.3Q348.1 159.6 347.7 158.2Q347.4 156.9 347.0 154.2Q346.7 152.2 346.8 150.2Q347.0 148.8 347.7 148.1ZM328.6 158.7Q330.2 159.2 331.4 159.7Q332.5 160.3 333.9 160.8Q335.3 161.4 336.8 162.6Q338.4 163.9 339.2 165.2Q340.0 167.2 339.8 168.0Q339.7 168.7 338.2 170.1Q336.7 171.5 334.3 170.7Q332.0 170.0 330.4 169.9Q328.8 169.2 327.7 168.5Q326.6 167.2 326.1 165.9Q325.6 164.7 325.6 163.5Q325.5 161.8 326.2 160.0Q326.9 158.2 328.6 158.7ZM335.6 191.5Q335.7 191.5 337.2 192.5Q338.6 193.5 340.0 194.5Q341.4 195.5 342.1 197.1Q343.0 198.0 344.5 199.1Q346.0 200.3 347.7 201.5Q349.3 202.7 349.5 204.3Q349.4 206.5 348.9 208.6Q348.2 210.6 347.8 212.7Q347.4 214.8 347.2 216.3Q346.8 218.4 346.8 219.9Q346.4 222.1 346.1 224.4Q345.3 227.2 344.7 228.5Q343.7 230.4 342.1 231.0Q340.5 231.5 340.4 229.8Q340.2 228.0 339.9 226.2Q339.9 223.9 339.5 222.8Q339.4 221.3 338.7 219.4Q337.7 218.1 337.9 216.1Q338.2 214.1 339.2 211.8Q340.2 209.5 340.0 208.0Q339.7 206.6 339.3 205.0Q338.7 204.1 338.1 202.6Q337.4 201.0 336.6 199.5Q335.7 197.9 335.2 196.5Q334.6 195.7 335.1 193.3Q335.4 191.4 335.6 191.5ZM353.6 235.1Q354.5 236.6 354.4 238.6Q354.4 240.5 354.0 242.2Q353.0 244.6 351.1 247.4Q349.7 249.4 347.5 251.9Q345.2 254.4 343.0 256.9Q340.7 259.4 338.0 261.3Q335.2 263.2 332.4 263.6Q330.4 263.6 328.2 264.7Q326.0 265.8 323.3 267.6Q320.5 269.3 318.0 269.7Q315.5 270.0 314.1 268.9Q312.8 267.7 312.8 265.9Q312.2 264.5 312.0 262.2Q311.8 259.9 312.6 258.4Q312.8 257.2 314.3 255.5Q315.7 253.9 317.8 252.2Q319.3 250.7 321.7 249.6Q324.0 248.3 324.6 249.0Q325.1 249.7 324.9 251.8Q325.3 253.5 327.3 252.6Q329.3 251.7 330.7 251.1Q332.6 250.1 334.7 249.1Q337.3 247.5 339.2 246.3Q341.1 245.0 343.2 242.8Q345.1 240.4 347.0 238.1Q348.4 236.3 350.6 235.0Q352.3 234.2 353.6 235.1ZM299.6 234.2Q300.7 234.5 300.2 235.7Q299.7 236.8 298.6 238.1Q297.5 239.3 296.2 240.2Q294.9 240.9 292.9 241.5Q290.9 241.9 289.2 241.9Q287.6 241.9 286.8 240.4Q286.1 238.9 286.9 238.0Q287.3 237.1 289.1 236.3Q290.8 235.4 292.3 235.5Q294.2 235.4 295.5 235.1Q296.4 234.9 297.6 234.2Q298.8 233.6 299.6 234.2ZM297.6 251.9Q297.8 252.7 296.8 253.9Q295.8 255.2 293.4 256.0Q290.9 256.7 289.0 257.5Q287.7 258.1 285.1 259.2Q283.1 260.2 281.0 260.5Q279.6 260.8 277.4 260.7Q274.5 260.5 273.1 259.9Q271.2 259.4 269.8 258.6Q268.4 257.9 268.1 255.9Q267.7 253.9 268.7 252.3Q269.2 250.8 270.6 250.0Q271.5 249.1 273.3 247.6Q274.7 246.1 275.5 245.2Q276.0 244.4 277.7 243.4Q278.9 242.4 280.6 242.5Q281.7 242.7 282.9 244.2Q283.7 245.7 283.3 247.4Q282.8 249.0 284.1 249.9Q285.5 250.8 287.3 250.8Q289.8 250.7 292.2 250.5Q294.0 250.4 295.4 250.9Q296.7 251.3 297.6 251.9ZM265.2 275.6Q266.6 276.3 265.1 277.1Q263.5 277.9 261.1 277.9Q258.7 277.9 256.2 278.2Q254.3 278.6 252.8 279.2Q250.9 279.8 248.6 280.2Q245.9 280.5 243.3 280.0Q241.3 279.5 239.8 278.1Q238.3 276.7 239.7 275.2Q241.2 273.8 242.6 272.4Q243.7 270.9 244.7 269.4Q245.3 267.9 246.3 266.4Q247.4 264.9 248.8 263.6Q249.8 262.2 251.2 261.4Q253.0 260.7 254.8 260.5Q256.6 260.2 256.4 261.7Q256.3 263.2 255.2 264.8Q254.6 266.4 253.5 268.4Q252.9 270.4 254.1 271.7Q255.3 273.1 258.0 273.7Q260.4 274.3 262.3 274.6Q263.7 274.9 265.2 275.6ZM256.3 237.8Q255.8 238.5 255.3 240.1Q254.3 241.6 253.0 242.2Q252.1 242.9 249.7 242.7Q247.7 242.5 246.6 241.5Q245.5 240.5 246.9 239.7Q248.2 239.0 249.1 237.6Q250.5 236.3 251.8 235.3Q253.1 234.3 254.8 233.6Q256.4 233.0 256.6 235.0Q256.8 237.0 256.3 237.8ZM235.2 276.1Q235.6 276.3 234.6 277.8Q233.2 279.2 231.7 279.2Q230.2 279.2 227.6 278.9Q225.5 278.8 223.5 278.5Q221.5 278.2 219.5 278.0Q217.3 277.8 215.4 277.7Q213.6 277.5 211.7 277.5Q209.9 277.5 210.5 276.7Q211.1 275.9 212.4 275.3Q213.6 274.6 214.3 274.4Q214.9 274.1 213.7 272.8Q212.4 271.5 213.0 270.5Q213.4 269.4 214.4 268.6Q215.4 267.9 217.5 267.9Q219.6 268.0 220.9 268.2Q222.3 268.4 224.4 269.1Q226.5 269.8 227.5 271.0Q228.4 272.2 230.2 272.8Q232.4 273.6 233.8 274.8Q235.2 276.0 235.2 276.1ZM208.1 259.8Q208.1 259.8 207.1 260.7Q206.0 261.5 205.1 262.8Q204.1 264.0 202.8 265.1Q201.5 266.1 200.3 265.0Q198.7 263.9 199.9 262.3Q200.9 260.7 202.7 260.4Q204.5 260.0 206.3 259.8Q208.1 259.7 208.1 259.8ZM186.1 231.3Q186.3 232.0 185.4 233.7Q184.5 235.5 183.4 236.1Q181.7 236.9 179.5 238.0Q177.3 239.0 175.7 240.1Q174.1 241.2 172.6 242.5Q171.7 243.7 170.8 244.7Q170.4 245.7 169.6 247.5Q168.9 249.3 168.0 250.6Q167.1 252.0 165.6 253.0Q164.0 254.0 162.0 255.2Q159.9 256.3 158.3 257.2Q156.8 258.0 155.8 258.8Q154.3 259.7 152.8 260.5Q151.3 261.4 149.2 262.4Q146.7 263.5 145.1 263.8Q143.6 264.1 142.5 263.1Q141.9 262.1 139.9 261.1Q138.5 260.0 136.2 260.2Q134.0 260.3 132.3 260.4Q131.1 260.5 129.5 260.2Q128.0 259.8 127.4 258.0Q126.8 256.0 127.1 254.4Q127.5 252.9 128.6 251.6Q129.6 250.3 130.5 249.4Q131.2 248.4 132.3 247.4Q133.2 246.3 134.0 245.6Q134.5 244.8 135.4 243.6Q136.5 242.4 137.0 241.3Q137.9 240.2 138.4 238.8Q139.0 237.4 140.2 237.0Q141.2 236.5 142.6 236.4Q144.5 236.1 145.5 237.0Q146.9 237.7 147.2 239.3Q147.9 240.8 148.0 241.8Q148.2 242.8 149.4 244.0Q150.6 245.2 151.7 246.0Q153.4 246.7 154.4 246.2Q155.9 245.6 157.2 244.3Q158.6 242.9 159.4 241.4Q159.6 240.0 161.1 238.9Q163.1 237.6 164.7 237.1Q166.4 236.6 168.5 235.6Q170.7 234.6 172.3 233.6Q173.9 232.7 175.5 231.6Q176.5 230.6 178.1 229.6Q179.8 228.6 181.6 228.1Q183.4 227.7 184.4 229.2Q185.9 230.5 186.1 231.3ZM187.0 257.3Q186.6 258.2 186.4 259.7Q185.6 261.3 184.7 262.6Q183.9 263.8 182.4 264.9Q181.4 266.0 180.6 267.3Q179.1 268.7 178.9 270.1Q178.0 271.8 177.9 273.6Q177.7 275.5 177.7 277.8Q177.7 280.1 176.8 281.7Q176.5 283.1 173.5 283.5Q171.0 283.8 169.6 283.1Q168.2 282.4 166.8 281.9Q164.8 281.5 162.3 281.8Q160.4 281.9 158.6 282.7Q156.8 283.5 155.1 284.7Q153.3 285.9 151.5 287.0Q149.7 288.2 146.4 288.5Q143.7 288.6 142.9 286.8Q142.8 284.8 144.0 283.3Q145.1 281.7 146.3 280.7Q147.4 279.6 148.5 278.7Q150.2 277.6 152.5 276.5Q154.8 275.3 156.5 274.7Q158.8 274.0 161.1 273.0Q163.3 272.0 164.3 271.0Q165.3 269.9 166.3 268.6Q167.2 267.4 168.7 265.8Q170.1 264.3 171.0 263.0Q171.9 261.8 172.7 260.0Q173.5 258.3 173.8 257.1Q174.7 255.8 175.7 254.8Q177.2 253.6 178.9 253.4Q180.7 253.1 182.6 253.4Q185.0 253.6 185.9 255.1Q187.4 256.4 187.0 257.3ZM134.7 240.3Q134.5 240.5 133.7 241.5Q132.9 242.3 132.0 243.1Q131.0 243.8 129.0 245.1Q126.9 246.3 125.3 247.1Q123.6 247.9 121.9 247.6Q120.2 247.3 119.5 246.5Q118.7 245.1 118.3 243.5Q117.9 241.2 118.1 239.6Q118.3 238.0 119.3 237.4Q120.3 237.3 121.7 237.8Q123.2 238.6 124.9 239.4Q126.5 239.6 128.1 239.7Q129.8 239.8 131.5 239.8Q133.3 239.8 134.9 240.1Q136.4 240.2 136.9 240.3Q137.3 240.2 137.2 240.1Q136.8 239.7 135.9 239.8Q135.0 240.0 134.7 240.3ZM106.7 259.3Q105.0 259.6 103.2 259.1Q101.0 257.8 99.3 256.1Q97.7 254.2 96.4 250.6Q95.4 246.8 95.3 243.6Q95.3 240.3 95.1 237.0Q95.0 234.4 96.2 233.3Q97.4 232.2 97.6 234.1Q97.9 236.1 98.4 239.3Q99.0 242.3 99.9 243.7Q101.0 245.7 102.3 247.6Q103.7 249.3 104.9 251.7Q106.0 253.3 107.1 256.2Q108.4 258.9 106.7 259.3ZM90.2 228.2Q89.4 228.4 88.5 227.4Q87.7 226.4 87.5 224.0Q87.3 221.6 87.5 219.2Q87.8 216.8 88.8 218.4Q89.9 220.0 90.5 221.6Q91.1 223.2 91.1 225.6Q91.1 228.0 90.2 228.2Z" fill="#a3143a" opacity=".34"/></g>
+<use href="#join" stroke="url(#melt)"/><use href="#caps" fill="#fff8ea" stroke="#fff8ea" stroke-width="6"/></g>
+<path d="M99 193Q111 187 123 193" fill="none" stroke="#ffa39c" stroke-width="2.500" stroke-linecap="round"/><g fill="#fff"><circle cx="98.500" cy="211" r="7.500"/><circle cx="123.500" cy="211" r="7.500"/></g><g fill="#081730"><circle cx="99.500" cy="208.500" r="4"/><circle cx="122.500" cy="208.500" r="4"/><circle cx="108" cy="199.500" r="1.300"/><circle cx="114" cy="199.500" r="1.300"/></g></svg></h1>
+<button id="daily">Daily<span id="dsub"></span></button><button id="classic">Classic<span id="csub"></span></button></section>
+<section id="days" aria-label="All dailies"><header><span></span><h2>Dailies</h2><button class="i" id="dclose" aria-label="Close">✕</button></header><p id="count"></p><div id="month"><button class="i" id="mprev" aria-label="Earlier month">‹</button><span id="mname"></span><button class="i" id="mnext" aria-label="Later month">›</button></div><div id="grid"></div></section></main>
+
+<script id="rules">
+// Rules and learning. No drawing here: tailbite-check.mjs runs this same block.
+const W = 7, H = 9, N = W * H, KEEP = 4, MIN = 8, MAX = 28, EMPTY = -2, STONE = -1; // length left after a bite, length it grows back to, longest ever (one lap of the board); a cell holds EMPTY, STONE (a frozen berry) or 0 (a fresh berry, called a seed in this code)
+const NB = Array.from({ length: N }, (_, c) => [c % W ? c - 1 : -1, c % W < W - 1 ? c + 1 : -1, c - W, c + W < N ? c + W : -1].filter(n => n >= 0));
+const SIZE = 7, GROW = 1, TIME = 22, SHRINK = .5, FLOOR = 12, BUY = 12, RAMP = 5, WELL = .85; // wave: seeds, extra per level, moves, fewer per level, fewest; moves bought per piece caught; waves per level; share of the usual stretch after which a clean board is too good
+const LIMIT = 24, RAM = 5; // the run ends at this many frozen berries; moves it costs to crack one
+const SHAPES = ['00 10', '00 10 20', '00 10 01', '00 10 01 11', '00 10 20 30', '00 10 20 11', '00 10 20 01', '00 10 11 21', '00 10 20 01 11 21', '10 01 11 21 12'].map(t => t.split(' ').map(p => [+p[0], +p[1]])); // seeds land in these, turned at random
+const VERSION = 4; // raise it when old saves no longer fit the rules
+const newBrain = () => ({ v: VERSION, start: 0, usual: 600, size: 9, heat: Array(N).fill(0), runs: 0, best: 0, declined: 0, freeDay: '', ad: { loaded: true, watched: 0 } }); // what it knows about this player
+const dice = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }; // random numbers that repeat for the same seed
+const dailyBrain = () => ({ ...newBrain(), runs: 1, ad: { loaded: false, watched: 0 } }); // the daily knows nothing about the player: no adapting, no trap
+function makeDaily(day) { // a hard level made from the date, the same for everyone: a mirrored board that starts part frozen, quick waves, and a number to catch in loops
+  const r = dice(day * 7 + 1), walls = new Set(), pairs = 3 + Math.floor(r() * 3);
+  while (walls.size < pairs * 2) { const x = Math.floor(r() * 3), y = Math.floor(r() * H), c = y * W + x; if (c !== 9) { walls.add(c); walls.add(y * W + W - 1 - x) } } // 9 and 11 sit beside the head
+  return { walls: [...walls], goal: 25 + 5 * Math.floor(r() * 3), start: 5 + Math.floor(r() * 3) };
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function inside(ring) { // cells that cannot reach the edge of the board
+  const wall = new Set(ring), seen = new Set(), q = [];
+  for (let c = 0; c < N; c++) if (NB[c].length < 4 && !wall.has(c)) { seen.add(c); q.push(c) }
+  while (q.length) for (const n of NB[q.pop()]) if (!wall.has(n) && !seen.has(n)) { seen.add(n); q.push(n) }
+  return [...Array(N).keys()].filter(c => !wall.has(c) && !seen.has(c));
+}
+const dial = g => Math.max(0, g.start + (g.wave - 1) / RAMP - g.ease); // the one difficulty number: rises with every wave, halves on a continue
+const level = g => 1 + Math.floor(dial(g));
+const waveTime = g => Math.max(g.tight ? 8 : FLOOR, Math.round(TIME - SHRINK * dial(g)) - 2 * (g.tight || 0));
+const buys = g => Math.max(2, BUY - 2 * (g.tight || 0)); // moves won per piece caught
+const stones = g => g.cells.filter(a => a === STONE).length;
+const seeds = g => g.cells.filter(a => a >= 0).length;
+const legal = g => NB[g.body[0]].filter(c => c !== g.body[1]); // anywhere but straight back: the snake may bite itself, and rocks can be smashed, so a full rock meter is the one way to lose
+const times = g => Math.min(5, 1 + g.streak); // cleared waves in a row multiply loops
+
+function newGame(brain, rnd = Math.random, day = 0) { // day: a date like 20261229 makes it that day's board
+  const g = { body: [31, 38, 45, 52, 51, 50, 43, 36], grow: 0, cells: Array(N).fill(EMPTY), moves: 0, wave: 1, left: 0, next: [], catches: 0, score: 0, streak: 0, top: 0, start: brain.start, over: false,
+    revives: 0, ease: 0, life: 0, long: 0, tight: 0, day, planned: 0 };
+  if (!brain.runs) { g.body = [23, 24, 31, 38, 37, 36, 29, 22]; g.cells[30] = 0 } // first ever run: one step left closes a loop
+  if (day) { const d = makeDaily(day); g.body = [10, 17, 24, 31, 38, 45, 52, 59]; g.start = d.start; g.goal = d.goal; g.caught = 0; for (const c of d.walls) g.cells[c] = STONE }
+  g.next = planWave(g, brain, rnd); g.wave = 0; land(g, brain, rnd, true); return g;
+}
+function planWave(g, brain, rnd) { // marks the next wave: random shapes, bigger ones for players who like big loops
+  if (g.day) { brain = dailyBrain(); rnd = dice(g.day * 1000 + g.planned++) } // the daily: waves depend on the date and nothing the player does, so everyone gets the same ones
+  const open = new Set(g.cells.flatMap((a, c) => a === EMPTY || g.day ? [c] : [])), hot = Math.max(1, ...brain.heat), home = dial(g) >= 4 ? -1 : .5, out = []; // from level 5, waves avoid the player's favourite area
+  const any = a => a[Math.floor(rnd() * a.length)], gap = c => Math.min(4, ...out.map(k => Math.abs(c % W - k % W) + Math.abs((c / W | 0) - (k / W | 0))));
+  const fit = c => g.tight ? (NB[c].length < 4 ? 3 : 0) + gap(c) // the trap: apart and along the edge, where no loop can close
+    : (NB[c].length === 4 ? 1 : 0) + home * brain.heat[c] / hot + (gap(c) > 1 ? 1 : 0); // off the edge, where a loop can reach round it, and clear of other shapes
+  const kinds = g.tight ? [] : SHAPES.filter(s => brain.size >= 12 ? s.length >= 4 : s.length <= 4);
+  let n = SIZE + Math.floor(GROW * dial(g)) + Math.floor(rnd() * 3) - 1;
+  if (g.tight) n += 1 + 2 * g.tight; else if (!g.day && stones(g) > N * .2) n = Math.ceil(n * .6); // crowded board: a smaller wave, so there is a way back
+  while (out.length < n && open.size) {
+    const small = kinds.filter(s => s.length <= n - out.length), tries = [];
+    for (let i = 0; i < 12 && small.length; i++) {
+      const turn = rnd() < .5, fx = rnd() < .5 ? -1 : 1, fy = rnd() < .5 ? -1 : 1, at = any([...open]);
+      const cs = any(small).map(([a, b]) => { const x = at % W + fx * (turn ? b : a), y = (at / W | 0) + fy * (turn ? a : b); return x >= 0 && x < W && y >= 0 && y < H ? y * W + x : -1 });
+      if (cs.every(c => open.has(c))) tries.push(cs);
+    }
+    if (!tries.length) for (let i = 0; i < 3; i++) tries.push([any([...open])]);
+    const value = cs => cs.reduce((t, c) => t + fit(c), 0) / cs.length, best = tries.slice(0, 3).sort((a, b) => value(b) - value(a))[0];
+    for (const c of best) { out.push(c); open.delete(c) }
+  }
+  return out;
+}
+function tighten(g, brain, rnd) { // the trap: when a run goes too well, waves outgrow the player. Same rules, same markers, nothing announced
+  if (g.tight) g.tight++;
+  else if (brain.runs >= 3 && brain.ad.loaded && g.moves - g.life > WELL * brain.usual && stones(g) <= LIMIT / 3 && g.streak >= 2 && rnd() < .4) g.tight = 1; // chance hides the timing
+}
+function land(g, brain, rnd, quiet) { // seeds left behind turn to stone, then the marked wave lands
+  if (!quiet && seeds(g)) { g.cells = g.cells.map(a => a >= 0 ? STONE : a); g.streak = 0 }
+  for (const c of g.next) if (g.cells[c] === EMPTY && !g.body.includes(c)) g.cells[c] = 0;
+  g.wave++; tighten(g, brain, rnd); g.left = waveTime(g); g.landed = g.moves; g.next = planWave(g, brain, rnd);
+}
+function payout(g, ring) { // stones pay little, or leaving seeds to turn to stone would pay best
+  const hit = inside(ring).filter(c => g.cells[c] !== EMPTY), s = hit.filter(c => g.cells[c] >= 0).length;
+  return { ring, hit, pts: (s * s + hit.length - s) * 10 * level(g) * times(g) };
+}
+const loop = (g, to) => { const i = g.body.indexOf(to); return i > 0 ? payout(g, g.body.slice(0, i + 1)) : null }; // the loop that moving there would close
+const bite = (g, to) => { const e = loop(g, to); return e?.hit.length ? e : null }; // the same, if it would catch something
+function step(g, to, brain, rnd = Math.random) { // brain null = look ahead only, nothing new lands
+  let ev = loop(g, to); g.moves++;
+  if (ev) { // it eats itself, full loop or empty: the loop's length is gone, and what is left carries on the way it was heading
+    const was = g.body, L = ev.ring.length; g.body = [to, ...was].slice(0, Math.min(L, Math.max(KEEP, was.length - L + 1))); g.grow = Math.max(0, MIN - g.body.length); ev.lost = was.filter(c => !g.body.includes(c));
+  }
+  if (ev?.hit.length) {
+    for (const c of ev.hit) g.cells[c] = EMPTY;
+    for (const c of ev.ring) for (const n of NB[c]) if (g.cells[n] === STONE) g.cells[n] = EMPTY; // digs a way out
+    g.left = Math.min(waveTime(g), g.left + buys(g) * ev.hit.length); g.score += ev.pts; g.catches++; if (g.goal) g.caught += ev.hit.length; g.top = Math.max(g.top, ev.hit.length);
+    if (brain) { brain.size += .15 * (ev.ring.length - brain.size); brain.heat = brain.heat.map(h => h * .97); for (const c of [...ev.ring, ...ev.hit]) brain.heat[c]++ }
+  } else if (ev) { // an empty loop catches nothing
+  } else if (g.cells[to] === STONE) { g.cells[to] = EMPTY; g.body = [to, ...g.body].slice(0, g.body.length); g.left -= RAM - 1; ev = { ring: [], hit: [], pts: 0, ram: true };
+  } else {
+    g.body.unshift(to);
+    if (g.cells[to] !== EMPTY) { g.cells[to] = EMPTY; g.grow++; g.score++ }
+    if (g.grow && g.body.length <= MAX) g.grow--; else { g.body.pop(); if (g.body.length >= MAX) g.grow = 0 }
+  }
+  if (!brain) return ev;
+  if (!seeds(g)) { // wave cleared: bonus, and the next one lands on open ground
+    g.streak++; g.clear = { at: g.moves, pts: 10 * level(g) * (stones(g) ? 1 : 3), spotless: !stones(g) }; g.score += g.clear.pts; land(g, brain, rnd, true);
+  } else if (--g.left <= 0) land(g, brain, rnd);
+  if (g.goal && g.caught >= g.goal) g.over = g.won = true; // a daily level ends when enough is caught
+  else if (stones(g) >= LIMIT) g.over = true;
+  return ev;
+}
+const freeContinue = (brain, day) => brain.declined >= 3 && brain.freeDay !== day; // likely to leave: one continue a day without an ad
+function answer(brain, watched) { // result of the continue offer
+  if (watched) { brain.ad.watched++; brain.declined = 0 } else brain.declined++;
+}
+function revive(g, brain, rnd = Math.random) { // an empty board, a fresh wave and half the difficulty
+  g.cells = Array(N).fill(EMPTY); g.body = g.body.slice(0, MIN); g.grow = MIN - g.body.length;
+  g.ease += dial(g) / 2; g.revives++; g.long = Math.max(g.long || 0, g.moves - g.life); g.life = g.moves; g.tight = 0; g.over = false; g.next = planWave(g, brain, rnd); land(g, brain, rnd, true);
+}
+function learnRun(g, brain) { // good runs start the next one harder
+  const was = brain.start; brain.start = clamp(was + .8 * clamp((g.wave - 35) / 25, -1, 1), 0, 4); // never starts above level 5
+  brain.usual += .3 * (clamp(Math.max(g.long || 0, g.moves - (g.life || 0)), 150, 3000) - brain.usual); brain.runs++; brain.best = Math.max(brain.best, g.score); return brain.start - was;
+}
+</script>
+
+<script id="bot">
+// A player for tailbite-check.mjs and for the "watch" mode.
+const RINGS = []; for (let w = 3; w <= 6; w++) for (let h = 3; h <= 6; h++) for (let y = 0; y + h <= H; y++) for (let x = 0; x + w <= W; x++) { const r = []; for (let i = 0; i < w - 1; i++) r.push(y * W + x + i); for (let i = 0; i < h - 1; i++) r.push((y + i) * W + x + w - 1); for (let i = w - 1; i > 0; i--) r.push((y + h - 1) * W + x + i); for (let i = h - 1; i > 0; i--) r.push((y + i) * W + x); RINGS.push([r, inside(r), [...new Set(r.flatMap(c => NB[c]))]]) }
+const clone = g => ({ ...g, body: [...g.body], cells: [...g.cells] });
+function bfs(g, goal, b = new Set(g.body)) { const from = new Map([[g.body[0], -1]]), q = [g.body[0]]; for (const c of q) { if (goal(c) && c !== g.body[0]) { const p = []; for (let k = c; k !== g.body[0]; k = from.get(k)) p.unshift(k); return p } for (const n of NB[c]) if (!from.has(n) && !b.has(n) && g.cells[n] !== STONE) { from.set(n, c); q.push(n) } } if (b.size > 1) return bfs(g, goal, new Set([g.body[1]])) }
+function plans(g, small, keep = 1) { // the best loops by things cleared per move, or walking to the nearest seed
+  const eat = bfs(g, k => g.cells[k] >= 0), top = eat ? [{ v: 1 / eat.length, path: eat }] : [];
+  for (const [r, inn, by] of RINGS) {
+    if (r.length > g.body.length + g.grow + 3 || small && r.length > 10 || r.some(c => g.cells[c] === STONE)) continue;
+    const worth = [...inn, ...r].filter(c => g.cells[c] >= 0).length + .5 * by.filter(c => g.cells[c] === STONE).length + .5 * inn.filter(c => g.cells[c] === STONE).length;
+    if (!inn.some(c => g.cells[c] !== EMPTY) || top.length >= keep && worth / r.length <= top.at(-1).v) continue;
+    const a = r.indexOf(g.body[0]), pre = a >= 0 ? [] : bfs(g, c => r.includes(c)); if (!pre) continue; const s = a >= 0 ? a : r.indexOf(pre.at(-1));
+    for (const d of [1, -1]) { const path = [...pre, ...r.map((_, i) => r[(s + d * (i + 1) + r.length * 2) % r.length])], q = clone(g); let ev = null, ok = true, v;
+      for (const c of path) { if (!legal(q).includes(c)) { ok = false; break } ev = step(q, c, null); if (ev) break }
+      if (ok && ev?.hit.length && ((v = worth / path.length) > (top.at(-1)?.v ?? 0) || top.length < keep)) { top.push({ v, path }); top.sort((a, b) => b.v - a.v); top.length = Math.min(top.length, keep) } }
+  } return top }
+const plan = (g, small) => plans(g, small)[0]?.path;
+function think(g, brain, keep = 8, depth = 30, rnd = Math.random) { // tries its best few ideas, plays each one on for a while against made-up waves, and keeps the one that turns out best
+  const ideas = plans(g, false, keep).map(p => p.path); for (const c of legal(g)) if (g.cells[c] !== STONE && !g.body.includes(c)) ideas.push([c]);
+  let best = null, top = -Infinity;
+  for (const path of ideas) { let sum = 0;
+    for (let t = 0; t < 2; t++) { const q = clone(g), b = { ...brain, heat: [...brain.heat], ad: { loaded: false } }, end = g.moves + depth; let p = [...path], wave = q.wave;
+      while (!q.over && q.moves < end) { if (!p.length || q.wave !== wave || !legal(q).includes(p[0])) { wave = q.wave; p = [...(plan(q) || [])] } const L = legal(q), c = L.includes(p[0]) ? p.shift() : L.find(c => q.cells[c] !== STONE && !q.body.includes(c)) ?? L[0]; step(q, c, b, rnd) }
+      sum += (q.score - g.score) / (40 * level(g)) - 4 * stones(q) - .5 * seeds(q) + .3 * q.body.length + .2 * q.left - (q.over ? 500 : 0) }
+    if (sum > top) { top = sum; best = path } }
+  return best;
+}
+</script>
+<script>{
+const $ = i => document.getElementById(i), cv = $('cv'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, mist = document.createElement('canvas'); let cx = cv.getContext('2d'); // mist: a spare canvas where a bitten-off tail dissolves
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, save = (k, v) => { if (!demo) try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
+let brain = { ...newBrain(), ...load('tailbite.brain') }, g = load('tailbite.run'), C = 40, D = 1, prev, at = 0, fx = [], shake = 0, raf = 0, ac, path = [], ahead = null, on = false, walking = 0, force = -1, demo = null, gnaw = null, sound = load('tailbite.sound') !== false, done = load('tailbite.done') || {}, runs, PACE = 150, pace = 85; // PACE: ms per cell while following the line, so the snake never races the finger
+runs = [g, load('tailbite.daily')]; if (!runs[1]?.goal) runs[1] = null; // the classic run and the daily one, each waiting for the player to come back
+if (brain.v !== VERSION) { brain = newBrain(); runs = [null, null] }
+for (const r of runs) if (r) { r.cells = r.cells.map(a => a > 0 ? 0 : a); r.body = r.body.filter((c, i) => r.body.indexOf(c) === i) } // runs saved by an older version may hold other kinds of seed, or overlap themselves
+g = runs[0] ??= newGame(brain);
+const mind = () => g.day ? dailyBrain() : brain; // who the rules think is playing
+const saveRun = () => save(g.day ? 'tailbite.daily' : 'tailbite.run', g);
+const date = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() };
+const atHome = () => document.querySelector('main').classList.contains('home'), picking = () => document.querySelector('main').classList.contains('pick'), busy = () => atHome() || picking() || !$('lab').hidden || !$('set').hidden; // a screen is covering the board
+prev = g.body;
+
+const HOLD = 350; // ms a finger rests on a frozen berry before the snake cracks it
+const beep = (f, t = .08, v = .12, type = 'triangle', wait = 0) => { if (!ac || !sound) return; const o = ac.createOscillator(), a = ac.createGain(), s = ac.currentTime + wait; o.type = type; o.frequency.value = f; a.gain.setValueAtTime(v, s); a.gain.exponentialRampToValueAtTime(.001, s + t); o.connect(a).connect(ac.destination); o.start(s); o.stop(s + t) };
+const buzz = p => { try { navigator.vibrate?.(p) } catch {} };
+const xy = c => [(c % W + .5) * C, ((c / W | 0) + .5) * C];
+const fmt = n => n.toLocaleString('en-US');
+
+function size() { const r = $('wrap').getBoundingClientRect(); C = Math.max(20, Math.floor(Math.min(r.width / W, r.height / H))); D = devicePixelRatio || 1; cv.style.width = W * C + 'px'; cv.style.height = H * C + 'px'; cv.width = W * C * D; cv.height = H * C * D; kick() }
+function kick() { if (!raf) raf = requestAnimationFrame(draw) }
+function poly(a, close) { cx.beginPath(); a.forEach((p, i) => i ? cx.lineTo(...p) : cx.moveTo(...p)); if (close) cx.closePath() }
+const along = (p, n) => { const i = Math.floor(n), a = p[i], b = p[i + 1] || a; return [a[0] + (b[0] - a[0]) * (n - i), a[1] + (b[1] - a[1]) * (n - i)] }; // the point n cells down a line
+function dissolve(strands, off, q) { // q: 0 whole, 1 gone. It melts softly from the tip toward the head. Drawn on its own canvas first, so overlapping strokes fade as one
+  const main = cx; mist.width = cv.width; mist.height = cv.height; cx = mist.getContext('2d'); cx.setTransform(D, 0, 0, D, 0, 0);
+  for (const [s, dir] of strands) snake(s, off, dir);
+  cx.globalCompositeOperation = 'destination-out';
+  for (const [s] of strands) for (let i = 0; i < s.length; i += .25) { // many faint, overlapping dabs, so the fade has no steps
+    const [x, y] = along(s, i), a = clamp(q * 1.7 - .7 * (1 - Math.min(1, i / (s.length - 1))), 0, 1), k = 1 - (1 - a * a * (3 - 2 * a)) ** .2, m = cx.createRadialGradient(x, y, C * .45, x, y, C * .9);
+    m.addColorStop(0, `rgba(0,0,0,${k})`); m.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = m; cx.fillRect(x - C, y - C, 2 * C, 2 * C);
+  }
+  cx = main; cx.save(); cx.globalAlpha = 1 - q ** 3; cx.drawImage(mist, 0, 0, W * C, H * C); cx.restore();
+}
+// The logo snake's camo, for a body of any shape. Each patch is a list of x, y in hundredths of a cell: x along the body from the head, y to the side. It repeats every TILE cells.
+const TILE = 9.63, CAMO = [['#c4213f', .3, [[960,35,956,31,951,25,947,18,943,15,940,8,937,-2,936,-5,946,-5,953,-8,959,-15,956,-22,950,-27,946,-35,943,-39,936,-36,930,-32,921,-32,919,-25,920,-18,915,-15,906,-14,896,-12,887,-15,880,-18,873,-21,866,-24,860,-26,850,-28,843,-31,836,-32,826,-33,816,-35,812,-38,806,-42,796,-42,786,-42,776,-42,770,-38,767,-32,763,-27,753,-25,749,-22,740,-19,730,-20,723,-22,716,-26,712,-32,710,-38,710,-42,700,-42,690,-42,680,-42,676,-39,680,-34,683,-27,686,-20,690,-14,694,-8,697,-2,696,3,703,8,706,15,707,22,713,28,723,26,733,26,740,29,746,35,752,38,760,41,766,42,772,38,776,34,780,28,785,22,793,18,796,14,803,11,810,12,820,15,826,15,833,15,840,18,843,22,850,27,856,29,863,27,868,22,866,12,863,6,858,2,850,-2,841,-2,846,-7,853,-10,863,-11,873,-11,883,-11,892,-8,896,-2,899,5,903,10,906,17,910,22,916,26,926,28,933,31,938,35,944,38,950,42,960,42],[816,-26,818,-18,813,-13,803,-14,796,-18,795,-25,802,-28,810,-29],[770,7,769,12,763,16,755,15,749,12,743,8,736,4,727,2,723,-2,722,-12,728,-15,736,-17,743,-12,749,-8,756,-5,763,-2,767,2],[705,38,696,35,686,37,676,37,669,35,660,34,653,35,644,38,650,42,660,42,670,42,680,42,690,42,700,42],[672,2,666,-2,656,-5,650,-5,643,-5,633,-3,629,2,633,7,640,11,650,11,660,8,666,7],[580,-42,573,-42,563,-42,553,-42,543,-42,533,-42,523,-42,519,-38,523,-33,530,-30,536,-28,546,-27,556,-28,563,-30,571,-32,580,-35],[578,32,573,28,565,28,558,32,550,35,544,38,543,42,553,42,563,42,573,42,578,38],[537,18,534,12,531,5,528,-2,525,-8,520,-15,516,-21,513,-26,506,-31,500,-32,490,-33,483,-32,481,-22,484,-15,489,-8,493,-2,496,5,500,12,503,17,507,22,513,28,517,32,523,37,530,39,536,37,537,28],[474,28,471,22,466,15,460,13,450,13,446,16,452,22,456,28,460,32,470,33],[460,-18,456,-25,453,-29,446,-34,436,-32,430,-30,423,-28,413,-26,406,-23,396,-25,393,-29,388,-35,383,-40,376,-42,366,-42,356,-42,346,-42,336,-42,326,-42,316,-42,306,-42,296,-42,286,-42,276,-42,266,-42,256,-42,246,-42,236,-42,226,-42,216,-42,206,-42,203,-38,206,-34,206,-25,200,-23,191,-25,185,-28,180,-32,173,-35,168,-42,160,-42,150,-42,140,-42,133,-41,123,-41,116,-42,106,-42,96,-42,86,-42,76,-42,73,-35,73,-28,65,-28,60,-33,53,-38,43,-37,34,-35,26,-34,20,-28,19,-22,17,-12,13,-5,10,0,9,8,7,18,6,24,9,32,13,38,17,42,24,42,31,38,37,38,43,42,42,38,39,32,35,25,33,18,33,11,38,5,46,4,51,-2,49,-8,50,-15,56,-12,63,-8,70,-6,80,-7,86,-9,95,-12,103,-12,113,-13,114,-22,116,-32,122,-35,126,-35,136,-33,145,-32,153,-31,163,-30,169,-25,174,-22,180,-18,186,-14,196,-12,206,-12,216,-12,222,-8,222,2,213,3,203,3,196,6,191,12,183,14,182,22,183,25,176,32,173,35,173,42,183,42,193,42,203,42,213,42,216,40,212,35,216,30,223,28,233,28,240,30,246,35,250,39,256,42,266,42,276,42,286,42,296,42,295,38,290,35,280,35,270,32,266,28,262,22,263,14,270,9,270,5,260,2,253,-2,250,-5,243,-11,236,-14,230,-17,230,-25,236,-26,246,-25,256,-27,263,-31,270,-34,277,-32,283,-26,290,-23,300,-23,305,-18,310,-14,318,-12,326,-9,333,-7,342,-5,350,-4,359,-5,366,-6,376,-8,386,-7,396,-7,406,-6,413,-2,420,0,427,-2,426,-6,436,-6,443,-3,450,-1,456,-4,460,-8],[411,42,403,41,393,41,386,37,380,33,373,29,369,25,365,18,360,13,353,9,343,10,336,13,330,18,330,22,335,28,340,34,343,40,350,42,360,42,370,42,380,42,390,42,400,42,410,42],[114,25,110,19,106,15,100,10,90,11,83,12,73,13,65,15,68,22,73,27,79,32,83,35,89,42,96,42,106,42,116,42,115,32]]], ['#a3143a', .34, [[956,15,950,10,943,6,936,3,930,0,926,-8,920,-11,910,-10,900,-8,895,-5,890,-1,880,0,880,6,886,9,893,8,903,5,910,3,920,4,926,5,931,12,935,18,940,22,950,23,956,18],[924,42,921,35,916,29,910,27,903,30,896,33,886,33,880,31,870,29,860,28,853,28,850,34,850,39,856,42,866,42,876,42,886,42,896,42,906,42,916,42],[841,-42,833,-42,823,-42,813,-42,815,-38,823,-35,830,-34,837,-35],[816,38,810,35,803,31,797,25,794,18,791,12,783,10,775,12,766,13,762,18,769,22,775,25,780,28,786,33,793,38,798,42,806,42,813,40],[778,-28,773,-32,763,-34,753,-33,746,-32,739,-28,743,-23,753,-22,760,-21,770,-21,776,-23],[747,12,740,8,737,12,731,15,723,16,714,18,713,22,720,25,730,27,737,25,743,21,747,15],[734,-5,730,-9,723,-15,719,-18,714,-25,711,-32,710,-42,703,-42,693,-42,683,-42,676,-42,680,-38,686,-35,693,-29,696,-23,700,-18,706,-12,710,-8,720,-7,726,-5],[701,5,696,1,686,-2,680,-4,673,-5,666,-4,661,2,666,6,676,8,683,9,693,10,700,8],[677,42,673,35,670,30,663,26,660,25,652,28,652,38,656,42,666,42,676,42],[603,28,600,22,596,15,593,10,590,3,587,-5,580,-8,570,-8,563,-10,556,-12,549,-15,540,-18,533,-19,528,-15,533,-10,539,-5,543,-1,548,5,556,8,566,8,573,11,577,15,583,20,589,25,593,29,603,29],[536,-42,526,-42,516,-42,506,-42,496,-42,486,-42,476,-42,466,-42,456,-42,450,-40,450,-35,452,-25,456,-19,463,-15,470,-14,480,-13,483,-18,479,-22,483,-26,490,-28,500,-31,506,-33,516,-34,526,-34,533,-36],[454,35,449,32,441,28,433,27,423,27,415,28,412,35,417,38,426,40,436,38,443,38,450,38],[433,2,426,-2,416,-3,409,-5,400,-8,393,-9,383,-8,376,-6,370,-3,368,5,371,12,376,15,383,22,386,25,393,29,400,28,405,22,401,15,406,11,416,10,426,8,431,5],[368,-42,360,-42,350,-42,340,-42,330,-42,320,-42,321,-38,324,-32,327,-25,330,-18,336,-13,343,-10,347,-15,344,-22,341,-28,343,-35,353,-38,360,-38],[340,35,337,28,333,25,323,25,319,28,323,32,328,38,333,42,343,42],[291,-42,283,-42,273,-42,263,-42,253,-42,256,-38,261,-35,270,-35,276,-35,286,-37],[243,-18,238,-22,233,-27,226,-30,221,-25,226,-19,235,-18,243,-18],[206,42,200,38,190,36,183,34,176,30,170,25,166,21,162,15,155,12,146,10,140,7,133,5,123,2,116,0,110,-2,104,2,100,6,90,7,80,5,73,5,69,8,65,15,67,22,72,28,76,33,83,38,87,42,96,42,106,42,116,42,123,41,128,35,133,31,140,32,146,36,151,42,160,42,170,42,180,42,190,42,200,42],[197,-8,193,-14,188,-18,182,-22,176,-26,172,-32,170,-39,163,-42,153,-42,143,-42,133,-42,123,-42,113,-42,104,-42,110,-36,116,-32,123,-29,130,-27,140,-26,146,-23,152,-18,156,-15,163,-10,168,-5,173,2,178,5,185,5,193,2,200,-2],[45,42,42,35,41,25,38,18,33,15,23,14,16,15,16,22,20,28,22,38,26,42,36,42],[41,-25,36,-31,30,-34,20,-32,20,-26,23,-22,30,-18,40,-17]]]].map(([col, a, list]) => [col, a, list.map(s => ({ s, lo: Math.min(...s.filter((_, i) => i % 2 === 0)) / 100, hi: Math.max(...s.filter((_, i) => i % 2 === 0)) / 100 }))]);
+function skin(p, off, dir) {
+  if (p.length < 2) return; const dist = [0], last = p.length - 1; for (let i = 0; i < last; i++) dist.push(dist[i] + Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]) / C);
+  const spot = (s, n) => { // where a pattern point lands: s cells along the pattern, n cells to the side
+    const d = dir * (s - off); n *= dir; let i = 0; while (i < last - 1 && d > dist[i + 1]) i++;
+    const len = dist[i + 1] - dist[i] || 1e-6, a = p[i], b = p[i + 1], q = (d - dist[i]) / len; let tx = (b[0] - a[0]) / len / C, ty = (b[1] - a[1]) / len / C, x = a[0] + (b[0] - a[0]) * q, y = a[1] + (b[1] - a[1]) * q;
+    const j = q > .5 ? i + 1 : i; // the nearest bend: round it off, so patches curve instead of folding
+    if (j > 0 && j < last) { const h = Math.min(.5, (dist[j] - dist[j - 1]) / 2, (dist[j + 1] - dist[j]) / 2), t = (d - dist[j] + h) / (2 * h || 1);
+      if (t > 0 && t < 1) { const m = p[j], u = [0, 1].map(k => (m[k] - p[j - 1][k]) / (dist[j] - dist[j - 1]) / C), v = [0, 1].map(k => (p[j + 1][k] - m[k]) / (dist[j + 1] - dist[j]) / C), w = h * C;
+        x = m[0] - u[0] * w * (1 - t) ** 2 + v[0] * w * t * t; y = m[1] - u[1] * w * (1 - t) ** 2 + v[1] * w * t * t; tx = u[0] * (1 - t) + v[0] * t; ty = u[1] * (1 - t) + v[1] * t; const z = Math.hypot(tx, ty) || 1; tx /= z; ty /= z } }
+    return [x - ty * n * C, y + tx * n * C];
+  };
+  const end = off + dir * dist[last], lo = Math.min(off, end), hi = Math.max(off, end), r = .32 * C;
+  cx.save(); cx.beginPath(); // stay on the body
+  p.forEach(([x, y], i) => { cx.moveTo(x + r, y); cx.arc(x, y, r, 0, 2 * Math.PI); if (i) { const [a, b] = p[i - 1]; cx.rect(Math.min(a, x) - (a === x ? r : 0), Math.min(b, y) - (a === x ? 0 : r), Math.abs(a - x) + (a === x ? 2 * r : 0), Math.abs(b - y) + (a === x ? 0 : 2 * r)) } }); cx.clip();
+  for (const [col, a, list] of CAMO) {
+    cx.beginPath();
+    for (let m = Math.floor(lo / TILE) * TILE; m < hi; m += TILE) for (const f of list) if (m + f.hi > lo && m + f.lo < hi) {
+      const q = []; for (let i = 0; i < f.s.length; i += 2) q.push(spot(m + f.s[i] / 100, f.s[i + 1] / 100));
+      const mid = i => [(q[i][0] + q[(i + 1) % q.length][0]) / 2, (q[i][1] + q[(i + 1) % q.length][1]) / 2]; cx.moveTo(...mid(q.length - 1)); q.forEach((c, i) => cx.quadraticCurveTo(...c, ...mid(i))); cx.closePath();
+    }
+    cx.globalAlpha = a; cx.fillStyle = col; cx.fill();
+  }
+  cx.restore();
+}
+function snake(p, off = 0, dir = 1) { // off, dir: which part of the pattern this piece of body carries
+  cx.lineJoin = cx.lineCap = 'round';
+  for (const [col, w, dy] of [['#a81f3c', .72, .07], ['#ff4b5f', .64, 0]]) { cx.save(); cx.translate(0, dy * C); poly(p); cx.strokeStyle = col; cx.lineWidth = w * C; cx.stroke(); cx.restore() }
+  skin(p, off, dir);
+}
+function fruit(frost) { // a berry, iced over from the bottom: 0 not at all, 1 to the top
+  const leaf = s => { cx.beginPath(); cx.moveTo(0, -9); cx.quadraticCurveTo(s * 3, -17, s * 11, -15); cx.quadraticCurveTo(s * 9, -8, 0, -9); cx.fill() };
+  cx.beginPath(); cx.arc(0, 2, 12.5, 0, 7); cx.fillStyle = '#ff9a2f'; cx.fill();
+  cx.save(); cx.clip(); cx.beginPath(); cx.arc(5, 9, 13, 0, 7); cx.arc(-1, 1, 13.5, 0, 7, true); cx.fillStyle = '#e8701a'; cx.fill('evenodd');
+  if (frost > 0) { const y = 15 - 26 * frost; cx.beginPath(); cx.moveTo(-14, y); cx.bezierCurveTo(-9, y - 5, -7, y + 4, -2, y); cx.bezierCurveTo(3, y - 5, 6, y + 4, 14, y - 1); cx.lineTo(14, 16); cx.lineTo(-14, 16); cx.closePath(); cx.fillStyle = '#b9e8ff'; cx.fill(); cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.stroke() }
+  cx.restore(); cx.beginPath(); cx.ellipse(-5, -3, 2.4, 3.6, .6, 0, 7); cx.fillStyle = '#ffffffc0'; cx.fill();
+  cx.fillStyle = frost > .7 ? '#9fdcd0' : '#55c96b'; leaf(-1); leaf(1);
+}
+function stone(x, y) { // a berry frozen into an ice block (STONE in the rules)
+  const u = C / 40; cx.save(); cx.translate(x, y); cx.scale(u, u); const box = (y, h, q, f) => { cx.beginPath(); cx.roundRect(-17, y, 34, h, q); cx.fillStyle = f; cx.fill() };
+  box(-16, 34, 8, '#4a9fd0'); box(-17, 31, 8, '#9bdcfa'); cx.save(); cx.translate(0, 0); cx.scale(.72, .72); cx.globalAlpha = .5; fruit(.35); cx.restore(); cx.globalAlpha = 1;
+  cx.lineCap = 'round'; cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(-12, -4); cx.lineTo(-12, -9); cx.quadraticCurveTo(-12, -12, -9, -12); cx.lineTo(-1, -12); cx.moveTo(8, 8); cx.lineTo(12, 3); cx.stroke(); cx.restore();
+}
+const SKY = [['#1a3f6e', '#27568c'], ['#2c3680', '#3d49a0'], ['#0f4d5e', '#1a687b'], ['#43307d', '#58429c'], ['#234a63', '#346682']]; // the board changes colour with every level
+function seed(x, y, left) { // a berry in play. left: 1 fresh, 0 about to freeze solid. The frost is the timer
+  const u = C / 40; cx.save(); cx.translate(x, y); cx.scale(u, u); if (left < .3) { cx.beginPath(); cx.roundRect(-16, -16, 32, 32, 8); cx.fillStyle = '#9bdcfa40'; cx.fill(); cx.strokeStyle = '#9bdcfa'; cx.lineWidth = 2; cx.stroke() } // the ice block starts to show
+  fruit(1 - clamp(left, 0, 1)); cx.restore();
+}
+function label(t, x, y, s, a = 1) { cx.globalAlpha = a; cx.font = `900 ${s}px Rubik,system-ui,sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; const w = cx.measureText(t).width / 2 + s * .5; x = clamp(x, w + 2, W * C - w - 2); y = clamp(y, s, H * C - s); cx.fillStyle = '#0a1a33'; cx.beginPath(); cx.roundRect(x - w, y - s * .75, w * 2, s * 1.5, s * .75); cx.fill(); cx.fillStyle = '#ffc629'; cx.fillText(t, x, y + s * .06); cx.globalAlpha = 1 }
+const bestBite = () => g.over ? null : legal(g).map(c => bite(g, c)).filter(Boolean).sort((a, b) => b.pts - a.pts)[0];
+
+function draw(now) {
+  raf = 0; const k = clamp((now - at) / pace, 0, 1); // the glide plays even with reduced motion: small, and the owner wants it
+  cx.setTransform(D, 0, 0, D, 0, 0); const sky = SKY[(g.day || level(g) - 1) % SKY.length]; cx.fillStyle = sky[0]; cx.fillRect(0, 0, W * C, H * C);
+  if (shake > .3 && !calm) { cx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= .86 } else shake = 0;
+  cx.fillStyle = sky[1]; for (let c = 0; c < N; c++) { const [x, y] = xy(c); cx.beginPath(); cx.roundRect(x - C * .45, y - C * .45, C * .9, C * .9, C * .22); cx.fill(); }
+  const seen = path.length ? ahead : bestBite();
+  if (seen) { cx.fillStyle = '#ffc62966'; for (const c of inside(seen.ring)) { const [x, y] = xy(c); cx.fillRect(x - C / 2, y - C / 2, C, C) } }
+  for (const c of g.next) if (g.cells[c] === EMPTY || g.day) { const [x, y] = xy(c); cx.beginPath(); cx.arc(x, y, C * (g.cells[c] === EMPTY ? .2 : .44), 0, 7); cx.setLineDash([C * .09, C * .09]); cx.strokeStyle = '#ffc27a'; cx.lineWidth = 2; cx.stroke(); cx.setLineDash([]) } // where the next wave lands; the daily's can be marked on a full cell, and lands there only if it is empty by then
+  g.cells.forEach((a, c) => { if (a === EMPTY) return; const [x, y] = xy(c); a === STONE ? stone(x, y) : seed(x, y, g.left / waveTime(g)) });
+  if (gnaw) { const [x, y] = xy(gnaw.c); cx.beginPath(); cx.arc(x, y, C * .44, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * clamp((now - gnaw.t) / HOLD, 0, 1)); cx.strokeStyle = '#ffc629'; cx.lineWidth = 4; cx.stroke(); kick() } // fills while the finger rests on a frozen berry
+  const p = g.body.map(xy), mix = (a, b) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], from = xy(prev[0]);
+  if (k < 1) { p[0] = mix(from, p[0]); if (g.body.length === prev.length && p.length > 1) p.push(mix(xy(prev.at(-1)), p.at(-1))) }
+  if (path.length) { // the line you drew: gold when following it will catch something
+    const q = [p[0], ...path.map(xy)]; cx.lineJoin = cx.lineCap = 'round'; cx.strokeStyle = cx.fillStyle = seen ? '#ffc629' : '#eef8ff'; cx.globalAlpha = .55; poly(q); cx.lineWidth = C * .2; cx.stroke(); cx.globalAlpha = 1;
+    for (const [x, y] of q.slice(1)) { cx.beginPath(); cx.arc(x, y, C * .13, 0, 7); cx.fill() }
+  }
+  for (const f of fx) if (f.strands) dissolve(f.strands.map(([s, dir]) => [s.map(xy), dir]), f.off, clamp((now - f.t) / f.d, 0, 1));
+  snake(p, 1 - k - g.moves); // each square keeps its bit of pattern while the snake passes through; a pattern that slid along with him looked like running water
+  const h = p[0], n = k < 1 ? from : p[1] || [h[0], h[1] + 1], u = C / 40, r = Math.atan2(h[1] - n[1], h[0] - n[0]);
+  cx.save(); cx.translate(...h); cx.rotate(r); cx.scale(u, u); for (const [x, y, q, f] of [[0, 0, 17, '#ff4b5f'], [5, -8, 6, '#fff'], [5, 8, 6, '#fff'], [7, -8, 3, '#0a1a33'], [7, 8, 3, '#0a1a33']]) { cx.beginPath(); cx.arc(x, y, q, 0, 7); cx.fillStyle = f; cx.fill() } cx.restore();
+  if (seen) { const [x, y] = xy(seen.ring.at(-1)); cx.beginPath(); cx.arc(x, y, C * .4, 0, 7); cx.strokeStyle = '#ffc629'; cx.lineWidth = 4; cx.stroke(); const m = seen.hit.map(xy); label('+' + fmt(g.day ? seen.hit.length : seen.pts), m.reduce((s, q) => s + q[0], 0) / m.length, m.reduce((s, q) => s + q[1], 0) / m.length, C * .34) }
+  fx = fx.filter(f => now - f.t < f.d);
+  for (const f of fx) { if (now < f.t) continue; const q = clamp((now - f.t) / f.d, 0, 1);
+    if (f.strands) continue; // drawn under the head, above
+    if (f.ring) { cx.globalAlpha = .7 * (1 - q); poly(f.ring.map(xy), true); cx.fillStyle = '#ffc629'; cx.fill(); cx.globalAlpha = 1 }
+    else if (f.text) label(f.text, f.x, f.y - q * C, f.s, 1 - q ** 3);
+    else { cx.globalAlpha = 1 - q; cx.fillStyle = f.c; cx.beginPath(); cx.arc(f.x + f.vx * q, f.y + f.vy * q + C * q * q, C * .11 * (1 - q / 2), 0, 7); cx.fill(); cx.globalAlpha = 1 } }
+  if (!brain.runs && !g.day && !g.moves && !path.length && !busy()) { // first game: a fingertip shows the drag that closes the loop
+    const t = calm ? 1 : clamp(now % 1800 / 1000, 0, 1), [ax, ay] = xy(g.body[0]), [bx, by] = xy(g.body.at(-1)); cx.beginPath(); cx.arc(ax + (bx - ax) * t, ay + (by - ay) * t, C * .34, 0, 7); cx.fillStyle = '#ffffffb0'; cx.fill(); cx.strokeStyle = '#0a1a33'; cx.lineWidth = 2; cx.stroke(); if (!calm) kick();
+  }
+  if (k < 1 || fx.length || shake) kick();
+}
+const named = (d, o = { day: 'numeric', month: 'short' }) => new Date(d / 10000 | 0, (d / 100 | 0) % 100 - 1, d % 100 || 1).toLocaleDateString('en-GB', o); // 20261229 as "29 Dec"
+function hud() { // a daily counts what you catch; classic counts points
+  $('sl').closest('header').className = g.day ? 'd' : ''; $('sl').textContent = g.day ? 'Caught' : 'Score'; $('vl').textContent = g.day ? 'Daily' : 'Level'; $('bl').textContent = g.day ? 'Moves' : 'Best';
+  $('score').textContent = g.day ? `${Math.min(g.caught, g.goal)}/${g.goal}` : fmt(g.score); $('level').textContent = g.day ? named(g.day) : level(g); $('best').textContent = fmt(g.day ? g.moves : Math.max(brain.best, g.score));
+  const n = stones(g); $('left').textContent = 'in ' + g.left; $('lb').style.width = 100 * g.left / waveTime(g) + '%'; $('mw').className = g.left <= 5 ? 'hot' : '';
+  $('rocks').textContent = Math.min(n, LIMIT) + ' of ' + LIMIT; $('rb').style.width = 100 * Math.min(1, n / LIMIT) + '%'; $('mr').className = n >= LIMIT * .7 ? 'hot' : ''; }
+function burst(ev) {
+  const t = performance.now(), m = ev.hit.map(xy), x = m.reduce((s, q) => s + q[0], 0) / m.length, y = m.reduce((s, q) => s + q[1], 0) / m.length;
+  fx.push({ t, d: calm ? 1 : 380, ring: ev.ring });
+  if (!calm) for (const [px, py] of m) for (let i = 0; i < 9; i++) { const a = Math.random() * 7, v = C * (.8 + Math.random() * 1.6); fx.push({ t, d: 600, x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: ['#eef8ff', '#ffc629', '#ff9a2f'][i % 3] }) }
+  fx.push({ t, d: 1100, text: g.day ? '+' + ev.hit.length : '+' + fmt(ev.pts) + (ev.mult > 1 ? `  ×${ev.mult}` : ''), x, y, s: C * Math.min(.8, .42 + ev.hit.length * .06) });
+  shake = Math.min(16, 3 + ev.hit.length * 2); buzz(Math.min(80, 15 * ev.hit.length));
+  for (let i = 0; i < Math.min(8, ev.hit.length + 1); i++) beep(330 * 2 ** ([0, 4, 7, 12, 16, 19, 24, 28][i] / 12) * (1 + ev.mult * .06), .18, .12, 'triangle', i * .055);
+}
+function munch(ev) { // the bitten-off body dissolves
+  const t = performance.now(), to = g.body[0], i = prev.indexOf(to), a = [to, ...prev.slice(g.body.length - 1, i).reverse()], b = [to, ...prev.slice(i + 1)]; // the lost cells, as one or two strands that start at the mouth. Plays even with reduced motion: it is small and shows what happened
+  fx.push({ t, d: 300, off: i + 1 - g.moves, strands: [[a, -1], [b, 1]].filter(s => s[0].length > 1) }); beep(200, .06, .14, 'square'); beep(130, .09, .14, 'square', .06); buzz(25);
+}
+function smash(c) { const t = performance.now(), [x, y] = xy(c); fx.push({ t, d: 800, text: 'Crack! −5 moves', x, y, s: C * .36 }); shake = 9; buzz(40); beep(120, .1, .14, 'square'); [1900, 2500, 3100].forEach((f, i) => beep(f, .09, .06, 'triangle', i * .035)); // ice breaking
+  if (!calm) for (let i = 0; i < 12; i++) { const a = Math.random() * 7, v = C * (.6 + Math.random() * 1.3); fx.push({ t, d: 500, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: ['#fff', '#9bdcfa', '#ff9a2f'][i % 3] }) } }
+function route(from, back, to, wall = [...g.body, ...path]) { // shortest way round rocks and the snake itself, for when the finger skips cells
+  const f = new Map([[from, -1]]), q = [from];
+  for (const c of q) { if (c === to) { const p = []; for (let k = c; k !== from; k = f.get(k)) p.unshift(k); return p } for (const n of NB[c]) if (!f.has(n) && g.cells[n] !== STONE && !(c === from && n === back) && (n === to || !wall.includes(n))) { f.set(n, c); q.push(n) } }
+  if (wall.length) return route(from, back, to, []);
+}
+function drop() { path = []; ahead = null; force = -1 }
+function foresee() { const q = clone(g); ahead = null; for (const c of path) if ((ahead = bite(q, c))) break; else step(q, c, null) }
+function extend(c) { // the finger reached cell c
+  const tip = path.at(-1) ?? g.body[0], back = path.length > 1 ? path.at(-2) : path.length ? g.body[0] : g.body[1]; if (c === tip) return;
+  if (path.length && c === back) path.pop(); // going back rubs the line out
+  else { const p = g.cells[c] === STONE ? force === c && NB[tip].includes(c) && c !== back ? [c] : null : c === back ? null : route(tip, back, c); if (!p) return; path.push(...p); buzz(6) }
+  foresee(); kick(); go();
+}
+function go() { // one cell at a time
+  if (walking || !path.length || g.over || busy()) return; const c = path.shift(), h = g.body[0];
+  if (g.cells[c] === STONE && c !== force) { drop(); return kick() } // a rock landed on the line: stop in front of it
+  walking = setTimeout(() => { walking = 0; go() }, PACE); move(c % W - h % W, (c / W | 0) - (h / W | 0)); if (g.over) drop(); else foresee(); kick();
+}
+function wake() { ac ??= window.AudioContext ? new AudioContext() : null; if (ac?.state === 'suspended') ac.resume() } // browsers allow sound only after a touch
+function move(dx, dy) {
+  if (g.over || busy()) return; wake();
+  const h = g.body[0], x = h % W + dx, y = (h / W | 0) + dy, to = y * W + x;
+  if (x < 0 || x >= W || y < 0 || y >= H || !legal(g).includes(to)) { if (to !== g.body[1]) { shake = 4; beep(110, .06, .08, 'square'); kick() } return }
+  const lv = level(g), wave = g.wave, rock = stones(g), mult = times(g); prev = [...g.body]; const ev = step(g, to, mind()); at = performance.now(); pace = walking ? PACE : 85;
+  const cleared = g.clear?.at === g.moves;
+  if (ev) { ev.mult = mult; if (ev.ram) smash(to); else { munch(ev); if (ev.hit.length) burst(ev) } } else if (g.body.length > prev.length) beep(520, .05, .07);
+  if (cleared) {
+    const t = g.clear.spotless ? 'Spotless' : 'Wave cleared'; fx.push({ t: at + 120, d: 1200, text: g.day ? t : `${t} +${fmt(g.clear.pts)}`, x: W * C / 2, y: H * C / 2, s: C * .52 });
+    for (let i = 0; i < 4; i++) beep(523 * 2 ** ([0, 4, 7, 12][i] / 12) * (1 + g.streak * .03), .22, .1, 'sine', .1 + i * .07); buzz([20, 30, 20]);
+  } else if (g.wave > wave && stones(g) > rock) { shake = 7; beep(90, .25, .14, 'square') }
+  if (level(g) > lv && !g.day) { fx.push({ t: at + (cleared ? 700 : 0), d: 1300, text: 'Level ' + level(g), x: W * C / 2, y: C * 1.4, s: C * .5 }); beep(660, .3, .1) }
+  hud(); if (g.over) finish(); saveRun(); save('tailbite.brain', brain); kick();
+}
+function finish() {
+  if (demo) { drop(); $('dsay').textContent = `Bot done: ${fmt(g.score)} points, ${g.wave - 1} waves`; return }
+  drop(); on = false;  const old = brain.best, free = freeContinue(brain, today()); beep(220, .4, .12, 'sawtooth'); beep(147, .6, .12, 'sawtooth', .15); buzz([40, 40, 90]);
+  $('again').textContent = g.day ? g.won ? 'Play again' : 'Try again' : 'Start over'; $('again').className = g.day ? '' : 's'; $('more').hidden = !g.day;
+  if (g.day) { // a daily level: beaten, or not yet
+    const was = done[g.day]; if (g.won && !(was <= g.moves)) { done[g.day] = g.moves; save('tailbite.done', done) }
+    $('ttl').textContent = g.won ? 'Level beaten' : 'All frozen'; $('fin').textContent = `${Math.min(g.caught, g.goal)}/${g.goal}`; $('sum').textContent = !g.won ? `${g.goal - g.caught} more to catch.` : `${fmt(g.moves)} moves.` + (was ? was <= g.moves ? ` Your best is ${fmt(was)}.` : ' Your best yet.' : ''); $('offer').textContent = $('learn').textContent = ''; $('go').hidden = true; return reveal();
+  }
+  $('ttl').textContent = g.score > old && old ? 'New best' : 'All frozen'; $('fin').textContent = fmt(g.score);
+  const gap = old - g.score; $('sum').textContent = `${g.wave - 1} ${g.wave === 2 ? 'wave' : 'waves'}, biggest catch ${g.top}.` + (gap >= 0 && old ? gap < old * .25 ? ` So close: only ${fmt(gap + 1)} more for a new best.` : ` ${fmt(gap)} short of your best.` : '');
+  $('learn').textContent = `It noticed you like ${brain.size >= 12 ? 'big loops, so bigger shapes land' : 'quick loops, so small shapes land'}.`;
+  $('go').hidden = !free && !brain.ad.loaded; $('go').dataset.free = free ? 1 : ''; $('offer').textContent = free ? 'This one is free. No ad.' : brain.ad.loaded ? 'Watch a 5-second test ad to clear the board, slow things down and keep your score.' : '';
+  reveal();
+}
+function reveal() { const run = g; setTimeout(() => { if (g !== run || !g.over || atHome() || picking()) return; $('end').hidden = false; if (!busy()) ($('go').hidden ? $('again') : $('go')).focus({ preventScroll: true }) }, calm ? 0 : 450) }
+const today = () => new Date().toDateString();
+function keep() { saveRun(); save('tailbite.brain', brain); hud(); kick() }
+function back() { $('cog').disabled = false; drop(); revive(g, brain); prev = g.body; fx = []; $('end').hidden = $('ad').hidden = true; keep(); cv.focus({ preventScroll: true }) }
+$('go').onclick = () => {
+  if ($('go').dataset.free) { brain.freeDay = today(); brain.declined = 0; return back() }
+  let n = 5; settings(false); $('cog').disabled = true; $('ad').hidden = false; $('done').disabled = true; $('cnt').textContent = n;
+  const tick = setInterval(() => { $('cnt').textContent = --n; if (!n) { clearInterval(tick); $('done').disabled = false; $('done').focus() } }, 1000);
+};
+$('done').onclick = () => { answer(brain, true); back() };
+function reset() { // a run left halfway keeps its score, but teaches the game nothing
+  if (!g.day) { if (g.over) { if (!$('go').hidden && !$('go').dataset.free) answer(brain, false); learnRun(g, brain) } else brain.best = Math.max(brain.best, g.score); save('tailbite.brain', brain) }
+  settings(false); start();
+}
+$('again').onclick = $('reset').onclick = reset;
+function settings(open) {
+  $('set').hidden = !open; $('cog').setAttribute('aria-expanded', open); $('cog').setAttribute('aria-label', open ? 'Close settings' : 'Settings');
+  if (open) { drop(); $('pick').hidden = !g.day; } kick();
+}
+$('cog').onclick = () => { $('lab').hidden = true; settings($('set').hidden) };
+function mute() { $('sound').textContent = 'Sound: ' + (sound ? 'on' : 'off'); $('sound').setAttribute('aria-checked', sound) }
+$('sound').onclick = () => { sound = !sound; save('tailbite.sound', sound); mute(); wake(); beep(520, .08, .1) };
+function home() {
+  drop(); settings(false); fx = []; for (const id of ['lab', 'end']) $(id).hidden = true; const d = date(), c = runs[0], t = runs[1];
+  $('dsub').textContent = `${named(d)}. ` + (t?.day === d && t.moves && !t.over ? `Continue at ${t.caught} of ${t.goal}` : done[d] ? `Beaten in ${fmt(done[d])} moves` : `Catch ${makeDaily(d).goal}`);
+  $('csub').textContent = c.moves ? `Continue at ${fmt(c.score)}` : brain.best ? `Best: ${fmt(brain.best)}` : 'Endless';
+  document.querySelector('main').classList.add('home');
+}
+$('tohome').onclick = home;
+function enter(i) { // into a run: 0 for classic, a date for that day's level. Picks up the one that was waiting, or starts it
+  document.querySelector('main').classList.remove('home', 'pick'); settings(false); fx = []; $('end').hidden = true; const r = runs[i ? 1 : 0];
+  if (i && (r?.day !== i || r.over)) return start(i);
+  g = r; prev = g.body; hud(); kick(); if (g.over) finish(); else cv.focus({ preventScroll: true });
+}
+$('daily').onclick = () => enter(date()); $('classic').onclick = () => enter(0);
+document.addEventListener('visibilitychange', () => { if (atHome()) home() }); // the day may have changed
+const FIRST = 202612; let shown = 0; // the first month with levels, and the month on screen, as 202612
+function days(m) { // every daily so far, a month at a time
+  shown = m; const y = m / 100 | 0, k = m % 100, now = date(), n = new Date(y, k, 0).getDate(), pad = (new Date(y, k - 1, 1).getDay() + 6) % 7, won = Object.keys(done).length;
+  $('count').textContent = won ? `${won} beaten` : 'Pick a day'; $('mname').textContent = named(m * 100, { month: 'long', year: 'numeric' }); $('mprev').disabled = m <= FIRST; $('mnext').disabled = m >= (now / 100 | 0);
+  $('grid').innerHTML = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<span aria-hidden="true">${d}</span>`).join('') + '<i></i>'.repeat(pad) + Array.from({ length: n }, (_, i) => { const d = m * 100 + i + 1; return `<button data-d="${d}" class="${done[d] ? 'done' : ''}${d === now ? ' now' : ''}" aria-label="${named(d)}${done[d] ? ', beaten' : ''}"${d > now ? ' disabled' : ''}>${i + 1}</button>` }).join('');
+  settings(false); drop(); document.querySelector('main').classList.add('pick');
+}
+$('pick').onclick = $('more').onclick = () => days(g.day / 100 | 0);
+$('mprev').onclick = () => days(shown % 100 === 1 ? shown - 89 : shown - 1); $('mnext').onclick = () => days(shown % 100 === 12 ? shown + 89 : shown + 1);
+$('dclose').onclick = () => { document.querySelector('main').classList.remove('pick'); if (g.over) $('end').hidden = false; kick() };
+$('grid').onclick = e => { const d = +e.target.closest('button')?.dataset.d; if (d) enter(d) };
+function facts() {
+  const a = brain.ad;
+  $('facts').innerHTML = [['Trap', g.day ? 'never in the daily' : g.tight ? `on for ${g.tight} ${g.tight === 1 ? 'wave' : 'waves'}` : brain.runs < 3 ? `off for ${3 - brain.runs} more runs` : !a.loaded ? 'off, no ad loaded' : 'waiting for a great run'], ['Trap possible after', Math.round(WELL * brain.usual) + ' moves'], ['Wave', g.wave], ['Moves since start or continue', g.moves - g.life], ['Difficulty', dial(g).toFixed(1)], ['Loop size it expects', brain.size.toFixed(1)], ['Runs finished', brain.runs], ['Ads watched', a.watched]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  $('tload').textContent = 'Ad loaded: ' + (a.loaded ? 'yes' : 'no');
+}
+$('lopen').onclick = () => { drop(); settings(false); facts(); $('lab').hidden = false }; $('lclose').onclick = () => { $('lab').hidden = true; cv.focus() };
+$('tload').onclick = () => { brain.ad.loaded = !brain.ad.loaded; keep(); facts() };
+$('ttrap').onclick = () => { if (!g.over && !g.tight && !g.day) { g.tight = 1; g.next = planWave(g, brain, Math.random); keep() } $('lab').hidden = true };
+// Watch mode: the bot draws lines on the real board, by the real rules. Your own run waits, and nothing is saved.
+function watch() {
+  if (demo) clearInterval(demo.tick); else demo = { g, brain, speed: 1 };
+  drop(); settings(false); document.querySelector('main').classList.remove('home'); $('cog').style.visibility = 'hidden'; brain = dailyBrain(); g = newGame(brain); prev = g.body; fx = []; demo.wave = 0; // no ad loaded, so no trap: this is skill against the waves
+  for (const id of ['lab', 'end', 'ad']) $(id).hidden = true; $('foot').hidden = true; $('dbar').hidden = false; $('dsay').textContent = 'The bot is playing'; $('dstop').textContent = 'Stop'; hud(); kick();
+  demo.tick = setInterval(() => {
+    if (g.over) return clearInterval(demo.tick); if (walking) return;
+    if (!path.length || demo.wave !== g.wave) { demo.wave = g.wave; path = [...(think(g, brain) || legal(g).slice(0, 1))]; force = g.cells[path[0]] === STONE ? path[0] : -1; foresee() }
+    go();
+  }, 16);
+}
+$('watch').onclick = watch;
+$('dspeed').onclick = () => { demo.speed = { 1: 3, 3: 10, 10: 1 }[demo.speed]; PACE = 150 / demo.speed; $('dspeed').textContent = 'Speed ×' + demo.speed };
+$('dstop').onclick = () => { clearInterval(demo.tick); clearTimeout(walking); walking = 0; drop(); ({ g, brain } = demo); demo = null; $('cog').style.visibility = ''; PACE = 150; $('dspeed').textContent = 'Speed ×1'; prev = g.body; fx = []; $('dbar').hidden = true; testing(); hud(); kick(); if (g.over) finish() };
+function start(day = g.day || 0) { drop(); g = day ? newGame(dailyBrain(), Math.random, day) : newGame(brain); runs[day ? 1 : 0] = g; prev = g.body; fx = []; $('end').hidden = true; saveRun(); hud(); kick(); cv.focus({ preventScroll: true }) }
+
+// Drawing: a cell counts once the finger is near its middle, so wobbly lines and cut corners are fine.
+let px, py, hold = 0, over = -1;
+function touch(x, y) {
+  const r = cv.getBoundingClientRect(), u = clamp((x - r.left) / C, .5, W - .5), v = clamp((y - r.top) / C, .5, H - .5), c = (v | 0) * W + (u | 0);
+  if (Math.abs(u % 1 - .5) > .4 || Math.abs(v % 1 - .5) > .4 || c === over) return;
+  over = c; clearTimeout(hold); gnaw = null;
+  if (g.cells[c] === STONE) { gnaw = { c, t: performance.now() }; kick(); hold = setTimeout(() => { gnaw = null; force = c; extend(c) }, HOLD) } else extend(c);
+}
+cv.addEventListener('pointerdown', e => {
+  if (demo || g.over || busy() || e.button) return; e.preventDefault(); cv.focus({ preventScroll: true }); on = true; over = -1; px = e.clientX; py = e.clientY; cv.setPointerCapture(e.pointerId);
+  const r = cv.getBoundingClientRect(), c = ((py - r.top) / C | 0) * W + ((px - r.left) / C | 0), tip = path.at(-1); if (path.length && c !== tip && !NB[tip].includes(c)) { drop(); kick() } // a new line replaces the old one, unless it carries on from its end
+  touch(px, py);
+});
+cv.addEventListener('pointermove', e => { if (!on) return; const n = Math.ceil(Math.hypot(e.clientX - px, e.clientY - py) / (C / 6)) || 1, x = px, y = py; for (let i = 1; i <= n && on; i++) touch(x + (e.clientX - x) * i / n, y + (e.clientY - y) * i / n); px = e.clientX; py = e.clientY });
+for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, () => { on = false; clearTimeout(hold); gnaw = null });
+addEventListener('keydown', e => { if (e.key === 'Escape' && picking()) return $('dclose').click(); if (e.key === 'Escape' && !demo && !atHome() && !$('cog').disabled) return $('cog').click(); if (busy()) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] }[e.key]; if (d && !demo && !e.metaKey && !e.ctrlKey) { e.preventDefault(); drop(); if (!walking) move(...d) } });
+$('forget').onclick = () => { brain = newBrain(); $('lab').hidden = true; start(0); keep() };
+const testing = () => { $('foot').hidden = !/test/.test(location.hash) }; addEventListener('hashchange', testing); testing(); // the test panel shows only with #test at the end of the address
+const ro = new ResizeObserver(size); ro.observe($('wrap')); mute(); hud(); size(); home(); if (location.hash === '#watch') watch();
+}</script></body></html>
